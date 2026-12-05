@@ -9,11 +9,15 @@ import streamlit as st
 
 from data_awal import DATA_AWAL_KELAS
 from logika import (
+    BATAS_DAFTAR_PENGINGAT,
+    DAFTAR_MATA_KULIAH,
+    HARI_KULIAH,
     JENIS_KEGIATAN,
     LABEL_PRIORITAS,
     PILIHAN_STATUS,
     ambil_id,
     ambil_kategori_unik,
+    ambil_pengingat,
     buat_kegiatan,
     filter_kegiatan,
     hapus_kegiatan,
@@ -21,6 +25,7 @@ from logika import (
     hitung_rekap,
     muat_data_awal,
     simpan_kegiatan,
+    teks_sisa_hari,
     ubah_ke_tabel,
     ubah_rekap_ke_tabel,
     ubah_tanggal,
@@ -127,12 +132,17 @@ def proses_simpan():
     """Memvalidasi form tambah lalu menyimpan kegiatan baru bila valid."""
     nama = st.session_state.form_nama
     jenis = st.session_state.form_jenis
-    kategori = st.session_state.form_kategori
+    if jenis == "Tugas":
+        kategori = st.session_state.form_matkul
+        if kategori is None:                      # belum memilih mata kuliah
+            kategori = ""
+    else:
+        kategori = st.session_state.form_organisasi
     tanggal = st.session_state.form_tanggal
     prioritas = st.session_state.form_prioritas
     pencatat = st.session_state.nama_pencatat
 
-    kesalahan = validasi_pencatat(pencatat) + validasi_input(nama, kategori, tanggal, prioritas)
+    kesalahan = validasi_pencatat(pencatat) + validasi_input(nama, jenis, kategori, tanggal, prioritas)
     if len(kesalahan) > 0:
         daftar_pesan = ""
         for pesan in kesalahan:
@@ -149,7 +159,10 @@ def proses_simpan():
                            f"(ID {kegiatan.id}). Lihat di menu Daftar Kegiatan.")
     # Kosongkan form setelah berhasil; isian tetap ada bila validasi gagal.
     st.session_state.form_nama = ""
-    st.session_state.form_kategori = ""
+    if jenis == "Tugas":
+        st.session_state.form_matkul = None
+    else:
+        st.session_state.form_organisasi = ""
     st.session_state.form_tanggal = ""
 
 
@@ -177,14 +190,23 @@ def tampilkan_sidebar():
 
 
 def tampilkan_peringatan():
-    """Menampilkan pengingat jumlah kegiatan Terlambat dan Mendesak bila ada."""
-    terlambat, mendesak = hitung_peringatan(st.session_state.daftar_kegiatan)
-    if terlambat > 0 or mendesak > 0:
-        st.warning(
-            f"{terlambat} kegiatan terlambat dan {mendesak} kegiatan mendesak "
-            "(tenggat 0–2 hari lagi).",
-            icon=":material/alarm:",
-        )
+    """Menampilkan pengingat kegiatan Terlambat dan Mendesak beserta namanya."""
+    daftar = st.session_state.daftar_kegiatan
+    terlambat, mendesak = hitung_peringatan(daftar)
+    if terlambat == 0 and mendesak == 0:
+        return
+    pengingat = ambil_pengingat(daftar)
+    isi = ""
+    for kegiatan in pengingat[:BATAS_DAFTAR_PENGINGAT]:
+        isi += (f"- {kegiatan.nama} ({kegiatan.ambil_kategori()}): "
+                f"{teks_sisa_hari(kegiatan.sisa_hari())}\n")
+    if len(pengingat) > BATAS_DAFTAR_PENGINGAT:
+        isi += f"- dan {len(pengingat) - BATAS_DAFTAR_PENGINGAT} kegiatan lainnya\n"
+    st.warning(
+        isi,
+        icon=":material/alarm:",
+        title=f"Pengingat: {terlambat} terlambat, {mendesak} mendesak (tenggat 0–2 hari lagi)",
+    )
 
 
 def tampilkan_tabel(hasil):
@@ -271,12 +293,20 @@ def tampilkan_form_tambah():
                 "yang kamu tambahkan.", icon=":material/badge:")
     tampilkan_pesan()
 
+    # Jenis di luar form agar pilihan mata kuliah/organisasi langsung berganti.
+    jenis = st.selectbox("Jenis", JENIS_KEGIATAN, key="form_jenis",
+                         help="Tugas: pilih mata kuliah. Aktivitas (rapat, mentoring): "
+                              "isi bebas, tenggat hari apa saja.")
     with st.form("form_tambah"):
         st.text_input("Nama kegiatan", key="form_nama",
                       placeholder="contoh: Laporan praktikum")
-        st.selectbox("Jenis", JENIS_KEGIATAN, key="form_jenis")
-        st.text_input("Mata kuliah/organisasi", key="form_kategori",
-                      placeholder="contoh: Sistem Operasi atau Himpunan Mahasiswa")
+        if jenis == "Tugas":
+            st.selectbox("Mata kuliah", DAFTAR_MATA_KULIAH, key="form_matkul", index=None,
+                         placeholder="Pilih mata kuliah",
+                         format_func=lambda matkul: f"{HARI_KULIAH[matkul]} - {matkul}")
+        else:
+            st.text_input("Organisasi atau acara", key="form_organisasi",
+                          placeholder="contoh: Mentoring, Rapat Himpunan Mahasiswa")
         st.text_input("Tenggat (DD-MM-YYYY)", key="form_tanggal",
                       placeholder="contoh: 07-12-2026")
         st.selectbox("Prioritas", (1, 2, 3), key="form_prioritas", index=1,

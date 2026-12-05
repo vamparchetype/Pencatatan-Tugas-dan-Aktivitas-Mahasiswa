@@ -4,7 +4,7 @@ Aplikasi web Python + Streamlit untuk mencatat tugas kuliah dan aktivitas organi
 
 **Tautan aplikasi:** https://pencatatan-tugas-dan-aktivitas-mahasiswa.streamlit.app
 
-> Status: versi pertama selesai dan lolos 50 tes otomatis (Minggu 12).
+> Status: versi pertama selesai dan lolos 58 tes otomatis (Minggu 12).
 
 ---
 
@@ -12,13 +12,22 @@ Aplikasi web Python + Streamlit untuk mencatat tugas kuliah dan aktivitas organi
 
 | No | Fitur | Keterangan |
 |---|---|---|
-| 1 | Tambah Tugas & Aktivitas | Isi nama, jenis, mata kuliah/organisasi, tenggat `DD-MM-YYYY`, dan prioritas 1–3. Nama pencatat diambil dari isian **Nama kamu** di sidebar. Input salah ditolak dengan pesan yang jelas. |
-| 2 | Status Tenggat Otomatis | Sisa hari dan label urgensi: Terlambat, Mendesak (≤ 2 hari), Segera (≤ 7 hari), Aman. Peringatan muncul di atas halaman. |
+| 1 | Tambah Tugas & Aktivitas | Tugas: pilih salah satu dari 7 mata kuliah (lihat jadwal di bawah). Aktivitas seperti rapat atau mentoring: isi bebas, tenggat hari apa saja. Lalu isi nama, tenggat `DD-MM-YYYY`, dan prioritas 1–3. Nama pencatat diambil dari isian **Nama kamu** di sidebar. Input salah ditolak dengan pesan yang jelas. |
+| 2 | Status Tenggat Otomatis | Sisa hari dan label urgensi: Terlambat, Mendesak (≤ 2 hari), Segera (≤ 7 hari), Aman. Pengingat di atas halaman menyebut nama kegiatan yang terlambat dan mendesak. |
 | 3 | Urutkan Berdasarkan Tenggat | Merge sort rekursif; tenggat terdekat di atas, prioritas sebagai pembanding kedua. |
 | 4 | Cari, Filter, Tandai Selesai, Hapus | Cari dengan kata kunci; saring per jenis, status, dan mata kuliah/organisasi. Hapus selalu meminta konfirmasi. |
 | 5 | Rekap Progres | Total, selesai, terlambat, persentase, dan progres per mata kuliah/organisasi. |
 
 Prioritas: **1 = Tinggi, 2 = Sedang, 3 = Rendah**.
+
+Jadwal mata kuliah TI01-Siang:
+
+| Hari | Mata kuliah |
+|---|---|
+| Senin | Bahasa Indonesia; Organisasi dan Arsitektur Komputer |
+| Selasa | Literasi Digital dan Pembentukan Karakter |
+| Rabu | Matematika Komputer; Dasar-Dasar Pemrograman |
+| Kamis | Sistem Operasi; Desain UI/UX |
 
 ## Cara Pakai
 
@@ -69,7 +78,7 @@ Daftar tugas bersama kelas ditulis di `data_awal.py` sebagai list of dictionary:
  "pencatat": "Pengelola kelas"},
 ```
 
-Tambah atau ubah entri, lalu commit dan push. Aplikasi ter-deploy ulang dengan daftar baru.
+Data kelas hanya berisi Tugas, dan `kategori` harus sama persis dengan nama di `HARI_KULIAH` (`logika.py`). Daftar mata kuliah dan harinya juga diubah di `HARI_KULIAH`. Tambah atau ubah entri, lalu commit dan push. Aplikasi ter-deploy ulang dengan daftar baru.
 
 ## Struktur Repositori
 
@@ -133,6 +142,6 @@ Sesuai ketentuan tugas, penggunaan AI dicantumkan di sini.
 | Alat | Dipakai untuk | Bagian |
 |---|---|---|
 | Claude (Anthropic) | Menyusun draf dokumen rancangan (PRD, ERD, flowchart, spesifikasi kebutuhan, README) dari proposal kelompok; draf ditinjau dan disesuaikan oleh tim | `docs/`, `requirement.md`, `README.md` |
-| Claude (Anthropic) | Menulis kode aplikasi, tes otomatis, dan tema berdasarkan dokumen rancangan; menambahkan fitur nama pencatat dan konfirmasi hapus | `app.py`, `logika.py`, `data_awal.py`, `tests/`, `.streamlit/config.toml` |
+| Claude (Anthropic) | Menulis kode aplikasi, tes otomatis, dan tema berdasarkan dokumen rancangan; menambahkan fitur nama pencatat, konfirmasi hapus, pilihan mata kuliah sesuai jadwal, dan pengingat bernama | `app.py`, `logika.py`, `data_awal.py`, `tests/`, `.streamlit/config.toml` |
 
 Tambahkan baris baru bila AI dipakai untuk memahami konsep atau mencari penyebab error saat menulis kode. Setiap baris kode tetap ditulis dan harus bisa dijelaskan oleh anggota kelompok.

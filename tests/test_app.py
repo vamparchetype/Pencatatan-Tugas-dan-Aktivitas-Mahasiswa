@@ -5,6 +5,7 @@ Jalankan dari folder proyek:
 """
 
 import unittest
+from datetime import date
 from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
@@ -22,10 +23,17 @@ def buka_app():
 
 def isi_form(at, nama="Laporan Praktikum", kategori="Sistem Operasi",
              tanggal="10-12-2026", jenis="Tugas"):
-    """Mengisi form Tambah Kegiatan lalu menekan Simpan."""
+    """Mengisi form Tambah Kegiatan lalu menekan Simpan.
+
+    Untuk Tugas, kategori=None berarti mata kuliah tidak dipilih.
+    """
+    at.selectbox(key="form_jenis").select(jenis).run()
     at.text_input(key="form_nama").set_value(nama)
-    at.selectbox(key="form_jenis").select(jenis)
-    at.text_input(key="form_kategori").set_value(kategori)
+    if jenis == "Tugas":
+        if kategori is not None:
+            at.selectbox(key="form_matkul").select(kategori)
+    else:
+        at.text_input(key="form_organisasi").set_value(kategori)
     at.text_input(key="form_tanggal").set_value(tanggal)
     at.form_submit_button[0].click().run()
     return at
@@ -77,6 +85,30 @@ class TestApp(unittest.TestCase):
         baris_baru = tabel[tabel["Nama"] == "Laporan Praktikum"].iloc[0]
         self.assertEqual(baris_baru["Dicatat Oleh"], "Budi")
         self.assertEqual(baris_baru["Sumber"], "pribadi")
+
+    def test_tugas_tanpa_mata_kuliah_ditolak(self):
+        at = buka_app()
+        at.text_input(key="nama_pencatat").set_value("Budi").run()
+        at.selectbox(key="menu").select("Tambah Kegiatan").run()
+        isi_form(at, kategori=None)
+        self.assertIn("Mata kuliah/organisasi wajib diisi", at.error[0].value)
+        self.assertEqual(at.selectbox(key="form_matkul").options[0], "Senin - Bahasa Indonesia")
+
+    def test_aktivitas_bebas_dan_muncul_di_pengingat(self):
+        at = buka_app()
+        at.text_input(key="nama_pencatat").set_value("Budi").run()
+        at.selectbox(key="menu").select("Tambah Kegiatan").run()
+        hari_ini = date.today().strftime("%d-%m-%Y")
+        isi_form(at, nama="Mentoring angkatan", kategori="Mentoring", tanggal=hari_ini,
+                 jenis="Aktivitas")
+        self.assertFalse(at.exception)
+        self.assertTrue(at.success)
+        self.assertIn("Mentoring angkatan (Mentoring): hari ini", at.warning[0].value)
+        at.selectbox(key="menu").select("Daftar Kegiatan").run()
+        tabel = at.dataframe[0].value
+        baris = tabel[tabel["Nama"] == "Mentoring angkatan"].iloc[0]
+        self.assertEqual(baris["Jenis"], "Aktivitas")
+        self.assertEqual(baris["Hari Kuliah"], "-")
 
     def test_tc33_pencarian_tanpa_hasil(self):
         at = buka_app()

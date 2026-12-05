@@ -77,7 +77,7 @@ Label prioritas: **1 = Tinggi, 2 = Sedang, 3 = Rendah**.
 
 | | |
 |---|---|
-| Input | Nama kegiatan (`st.text_input`), jenis Tugas/Aktivitas (`st.selectbox`), mata kuliah atau organisasi (`st.text_input`), tanggal tenggat teks `DD-MM-YYYY` (`st.text_input`), prioritas 1–3 (`st.selectbox`), tombol simpan (`st.form`). Nama pencatat diisi sekali di sidebar ("Nama kamu") dan otomatis dicatat di setiap kegiatan baru. |
+| Input | Jenis Tugas/Aktivitas (`st.selectbox`, di atas form agar isian berikutnya langsung menyesuaikan), nama kegiatan (`st.text_input`), mata kuliah (Tugas: `st.selectbox` berisi 7 mata kuliah berlabel hari) atau organisasi/acara (Aktivitas: `st.text_input` bebas, misalnya rapat atau mentoring), tanggal tenggat teks `DD-MM-YYYY` (`st.text_input`), prioritas 1–3 (`st.selectbox`), tombol simpan (`st.form`). Nama pencatat diisi sekali di sidebar ("Nama kamu") dan otomatis dicatat di setiap kegiatan baru. |
 | Proses | `validasi_input()` memeriksa semua isian. `ubah_tanggal()` memecah teks tanggal dengan `split("-")` lalu mengubah tiap bagian ke `int`. Jika valid, dibuat objek `Tugas` atau `Aktivitas` dengan `sumber="pribadi"`, lalu ditambahkan ke `daftar_kegiatan` dan `indeks` di `st.session_state`. |
 | Output | `st.success` bila tersimpan; `st.error` berisi daftar kesalahan bila tidak valid |
 | Konsep DDP | Variabel, tipe data, konversi `str` ke `int`; percabangan validasi; class dan inheritance |
@@ -86,6 +86,16 @@ Label prioritas: **1 = Tinggi, 2 = Sedang, 3 = Rendah**.
 - Nama, mata kuliah/organisasi, dan nama pencatat kosong atau hanya spasi ditolak.
 - Tanggal yang bukan format `DD-MM-YYYY`, mengandung huruf, atau tidak ada di kalender (misalnya `31-02-2026`, `29-02-2027`) ditolak.
 - Prioritas di luar 1–3 ditolak.
+- Tugas dengan mata kuliah di luar daftar jadwal ditolak; Aktivitas boleh bertenggat hari apa saja.
+
+**Jadwal mata kuliah TI01-Siang** (`HARI_KULIAH` di `logika.py`):
+
+| Hari | Mata kuliah |
+|---|---|
+| Senin | Bahasa Indonesia; Organisasi dan Arsitektur Komputer |
+| Selasa | Literasi Digital dan Pembentukan Karakter |
+| Rabu | Matematika Komputer; Dasar-Dasar Pemrograman |
+| Kamis | Sistem Operasi; Desain UI/UX |
 - Tanggal tenggat yang sudah lewat tetap diterima dan langsung berlabel "Terlambat".
 - Semua kesalahan ditampilkan sekaligus, bukan satu per satu.
 
@@ -96,7 +106,7 @@ Label prioritas: **1 = Tinggi, 2 = Sedang, 3 = Rendah**.
 |---|---|
 | Input | Daftar kegiatan di sesi |
 | Proses | `sisa_hari()` = tanggal tenggat − tanggal hari ini (dalam hari). `label_urgensi()` memakai percabangan bertingkat (tabel di bawah). |
-| Output | Kolom "Sisa Hari" dan "Urgensi" di tabel; `st.warning` di atas halaman berisi jumlah kegiatan Terlambat dan Mendesak (fungsi pengingat) |
+| Output | Kolom "Sisa Hari" dan "Urgensi" di tabel; `st.warning` di atas halaman berisi jumlah dan nama kegiatan Terlambat dan Mendesak, misalnya "Laporan kelompok (Sistem Operasi): besok" (fungsi pengingat) |
 | Konsep DDP | Operator aritmatika dan perbandingan; `if/elif/else`; method pada class |
 
 | Kondisi | Label |
@@ -231,6 +241,8 @@ Fungsi tambahan yang belum ada di proposal: `hapus_kegiatan()`, `ambil_kategori_
 | `validasi_input()` | `(nama, tanggal, prioritas)` | `(nama, kategori, tanggal, prioritas)` | Mata kuliah/organisasi juga wajib diisi |
 | `filter_kegiatan()` | `(daftar, kata_kunci, jenis, status)` | Ditambah parameter opsional `kategori="Semua"` | Memakai set mata kuliah unik sebagai filter |
 | Hapus | Disebut di F4 | `hapus_kegiatan()` dengan konfirmasi "Ya, hapus" / "Batal" | Melengkapi fitur F4; mencegah hapus tidak sengaja |
+| Mata kuliah | Teks bebas | Tugas memilih dari 7 mata kuliah jadwal (Senin–Kamis); Aktivitas bebas | Nama mata kuliah konsisten untuk filter dan rekap; rapat dan mentoring tetap fleksibel |
+| Pengingat | Jumlah Terlambat dan Mendesak | Jumlah + nama kegiatan (maks. 5) | Aplikasi dipakai untuk pencatatan sekaligus pengingat |
 | Nama pencatat | – | Isian "Nama kamu" di sidebar; atribut `pencatat` dan kolom "Dicatat Oleh" | Mengetahui siapa yang mencatat setiap kegiatan. Tanpa database, catatan pribadi orang lain tetap tidak terlihat; nama pencatat data kelas terlihat semua orang |
 
 ## 12. Jadwal

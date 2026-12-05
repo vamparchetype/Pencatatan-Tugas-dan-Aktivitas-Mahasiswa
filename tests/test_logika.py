@@ -8,10 +8,12 @@ import unittest
 from datetime import date
 
 from logika import (
+    DAFTAR_MATA_KULIAH,
     Aktivitas,
     Tugas,
     ambil_id,
     ambil_kategori_unik,
+    ambil_pengingat,
     buat_kegiatan,
     filter_kegiatan,
     hapus_kegiatan,
@@ -19,6 +21,7 @@ from logika import (
     hitung_rekap,
     muat_data_awal,
     simpan_kegiatan,
+    teks_sisa_hari,
     ubah_ke_tabel,
     ubah_rekap_ke_tabel,
     ubah_tanggal,
@@ -30,6 +33,8 @@ from logika import (
     PESAN_TANGGAL_SALAH,
     PESAN_PRIORITAS_SALAH,
     PESAN_PENCATAT_KOSONG,
+    PESAN_MATKUL_TIDAK_ADA,
+    PESAN_JENIS_SALAH,
 )
 
 HARI_INI = date(2026, 12, 1)
@@ -50,7 +55,7 @@ class TestF1TambahKegiatan(unittest.TestCase):
     """TC-01 sampai TC-16 dan kasus pencatat."""
 
     def test_tc01_input_valid_tersimpan(self):
-        self.assertEqual(validasi_input("Laporan Praktikum", "Sistem Operasi", "10-12-2026", 1), [])
+        self.assertEqual(validasi_input("Laporan Praktikum", "Tugas", "Sistem Operasi", "10-12-2026", 1), [])
         daftar, indeks = [], {}
         objek = buat_kegiatan(1, "Laporan Praktikum", "Tugas", "Sistem Operasi",
                               ubah_tanggal("10-12-2026"), 1, "pribadi", "Budi")
@@ -68,34 +73,34 @@ class TestF1TambahKegiatan(unittest.TestCase):
 
     def test_tc03_tc04_nama_kosong_atau_spasi(self):
         for nama in ("", "   "):
-            self.assertIn(PESAN_NAMA_KOSONG, validasi_input(nama, "OS", "10-12-2026", 1))
+            self.assertIn(PESAN_NAMA_KOSONG, validasi_input(nama, "Aktivitas", "Rapat", "10-12-2026", 1))
 
     def test_tc05_kategori_kosong(self):
-        self.assertIn(PESAN_KATEGORI_KOSONG, validasi_input("A", "", "10-12-2026", 1))
+        self.assertIn(PESAN_KATEGORI_KOSONG, validasi_input("A", "Aktivitas", "", "10-12-2026", 1))
 
     def test_tc06_sampai_tc09_tc11_tc12_tanggal_ditolak(self):
         for teks in ("2026-12-10", "10/12/2026", "aa-12-2026", "31-02-2026",
                      "29-02-2027", "", "1-12-2026", "10-12-26"):
             with self.subTest(teks=teks):
-                self.assertIn(PESAN_TANGGAL_SALAH, validasi_input("A", "B", teks, 1))
+                self.assertIn(PESAN_TANGGAL_SALAH, validasi_input("A", "Aktivitas", "B", teks, 1))
                 with self.assertRaises(ValueError):
                     ubah_tanggal(teks)
 
     def test_tc10_tahun_kabisat_diterima(self):
         self.assertEqual(ubah_tanggal("29-02-2028"), date(2028, 2, 29))
-        self.assertEqual(validasi_input("A", "B", "29-02-2028", 1), [])
+        self.assertEqual(validasi_input("A", "Aktivitas", "B", "29-02-2028", 1), [])
 
     def test_tc13_tc14_prioritas_di_luar_rentang(self):
         for prioritas in (0, 4, "1", True):
             with self.subTest(prioritas=prioritas):
-                self.assertIn(PESAN_PRIORITAS_SALAH, validasi_input("A", "B", "10-12-2026", prioritas))
+                self.assertIn(PESAN_PRIORITAS_SALAH, validasi_input("A", "Aktivitas", "B", "10-12-2026", prioritas))
 
     def test_tc15_tiga_kesalahan_sekaligus(self):
-        kesalahan = validasi_input("", "B", "salah", 5)
+        kesalahan = validasi_input("", "Aktivitas", "B", "salah", 5)
         self.assertEqual(kesalahan, [PESAN_NAMA_KOSONG, PESAN_TANGGAL_SALAH, PESAN_PRIORITAS_SALAH])
 
     def test_tc16_tanggal_kemarin_diterima_dan_terlambat(self):
-        self.assertEqual(validasi_input("A", "B", "30-11-2026", 1), [])
+        self.assertEqual(validasi_input("A", "Aktivitas", "B", "30-11-2026", 1), [])
         self.assertEqual(tugas(1, "30-11-2026").label_urgensi(HARI_INI), "Terlambat")
 
     def test_pencatat_kosong_ditolak(self):
@@ -123,10 +128,34 @@ class TestF1TambahKegiatan(unittest.TestCase):
         from data_awal import DATA_AWAL_KELAS
         for data in DATA_AWAL_KELAS:
             with self.subTest(nama=data["nama"]):
-                self.assertEqual(validasi_input(data["nama"], data["kategori"],
+                self.assertEqual(validasi_input(data["nama"], data["jenis"], data["kategori"],
                                                 data["tenggat"], data["prioritas"]), [])
                 self.assertEqual(validasi_pencatat(data["pencatat"]), [])
-                self.assertIn(data["jenis"], ("Tugas", "Aktivitas"))
+                self.assertEqual(data["jenis"], "Tugas")
+                self.assertIn(data["kategori"], DAFTAR_MATA_KULIAH)
+
+    def test_tugas_wajib_mata_kuliah_dari_daftar(self):
+        self.assertIn(PESAN_MATKUL_TIDAK_ADA,
+                      validasi_input("A", "Tugas", "Kimia Dasar", "10-12-2026", 1))
+        for matkul in DAFTAR_MATA_KULIAH:
+            with self.subTest(matkul=matkul):
+                self.assertEqual(validasi_input("A", "Tugas", matkul, "10-12-2026", 1), [])
+
+    def test_aktivitas_bebas_hari_apa_saja(self):
+        for tanggal in ("05-12-2026", "06-12-2026", "12-12-2026"):  # Sabtu, Minggu, Sabtu
+            with self.subTest(tanggal=tanggal):
+                self.assertEqual(validasi_input("Mentoring", "Aktivitas", "Mentoring",
+                                                tanggal, 2), [])
+
+    def test_jenis_salah(self):
+        self.assertIn(PESAN_JENIS_SALAH, validasi_input("A", "Kuliah", "B", "10-12-2026", 1))
+
+    def test_hari_kuliah(self):
+        self.assertEqual(len(DAFTAR_MATA_KULIAH), 7)
+        self.assertEqual(tugas(1, "10-12-2026", kategori="Sistem Operasi").hari_kuliah(), "Kamis")
+        self.assertEqual(tugas(1, "10-12-2026", kategori="Bahasa Indonesia").hari_kuliah(), "Senin")
+        self.assertEqual(aktivitas(2, "10-12-2026").hari_kuliah(), "-")
+        self.assertEqual(aktivitas(2, "10-12-2026").ke_dict(HARI_INI)["Hari Kuliah"], "-")
 
 
 class TestF2StatusTenggat(unittest.TestCase):
@@ -154,6 +183,18 @@ class TestF2StatusTenggat(unittest.TestCase):
     def test_hitung_peringatan(self):
         daftar = [tugas(1, "30-11-2026"), tugas(2, "02-12-2026"), tugas(3, "20-12-2026")]
         self.assertEqual(hitung_peringatan(daftar, HARI_INI), (1, 1))
+
+    def test_ambil_pengingat_urut_dan_tanpa_yang_selesai(self):
+        daftar = [tugas(1, "02-12-2026"), tugas(2, "20-12-2026"), tugas(3, "29-11-2026"),
+                  tugas(4, "30-11-2026")]
+        daftar[3].tandai_selesai()
+        self.assertEqual([k.id for k in ambil_pengingat(daftar, HARI_INI)], [3, 1])
+
+    def test_teks_sisa_hari(self):
+        self.assertEqual(teks_sisa_hari(-2), "terlambat 2 hari")
+        self.assertEqual(teks_sisa_hari(0), "hari ini")
+        self.assertEqual(teks_sisa_hari(1), "besok")
+        self.assertEqual(teks_sisa_hari(2), "2 hari lagi")
 
 
 class TestF3Urutkan(unittest.TestCase):

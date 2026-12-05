@@ -14,8 +14,24 @@ BATAS_SEGERA = 7                                              # hari
 PILIHAN_STATUS = ("Semua", "Belum Selesai", "Selesai",
                   "Terlambat", "Mendesak", "Segera", "Aman")
 
+# Jadwal kuliah TI01-Siang: mata kuliah -> hari kuliah (dict, urut Senin-Kamis).
+# Tugas hanya boleh memakai mata kuliah di sini; Aktivitas (rapat, mentoring) bebas.
+HARI_KULIAH = {
+    "Bahasa Indonesia": "Senin",
+    "Organisasi dan Arsitektur Komputer": "Senin",
+    "Literasi Digital dan Pembentukan Karakter": "Selasa",
+    "Matematika Komputer": "Rabu",
+    "Dasar-Dasar Pemrograman": "Rabu",
+    "Sistem Operasi": "Kamis",
+    "Desain UI/UX": "Kamis",
+}
+DAFTAR_MATA_KULIAH = tuple(HARI_KULIAH)                       # tuple nama mata kuliah
+BATAS_DAFTAR_PENGINGAT = 5                                    # nama yang ditulis di pengingat
+
 PESAN_NAMA_KOSONG = "Nama kegiatan wajib diisi"
 PESAN_KATEGORI_KOSONG = "Mata kuliah/organisasi wajib diisi"
+PESAN_MATKUL_TIDAK_ADA = "Mata kuliah harus dipilih dari daftar mata kuliah"
+PESAN_JENIS_SALAH = "Jenis harus Tugas atau Aktivitas"
 PESAN_TANGGAL_SALAH = ("Format tanggal harus DD-MM-YYYY dan tanggalnya harus ada "
                        "di kalender, misalnya 07-12-2026")
 PESAN_PRIORITAS_SALAH = "Prioritas harus 1, 2, atau 3"
@@ -84,6 +100,10 @@ class Kegiatan:
         """Mengembalikan mata kuliah/organisasi. Ditimpa (override) oleh class turunan."""
         return "-"
 
+    def hari_kuliah(self):
+        """Mengembalikan hari kuliah. Hanya Tugas yang punya hari kuliah."""
+        return "-"
+
     def ke_dict(self, hari_ini=None):
         """Mengubah kegiatan menjadi satu baris tabel (dict) untuk pandas."""
         if self.selesai:
@@ -95,6 +115,7 @@ class Kegiatan:
             "Nama": self.nama,
             "Jenis": self.jenis,
             "Mata Kuliah/Organisasi": self.ambil_kategori(),
+            "Hari Kuliah": self.hari_kuliah(),
             "Tenggat": self.tenggat.strftime("%d-%m-%Y"),
             "Sisa Hari": self.sisa_hari(hari_ini),
             "Prioritas": LABEL_PRIORITAS[self.prioritas],
@@ -116,6 +137,10 @@ class Tugas(Kegiatan):
     def ambil_kategori(self):
         """Mengembalikan nama mata kuliah."""
         return self.mata_kuliah
+
+    def hari_kuliah(self):
+        """Mengembalikan hari kuliah mata kuliah ini dari HARI_KULIAH."""
+        return HARI_KULIAH.get(self.mata_kuliah, "-")
 
 
 class Aktivitas(Kegiatan):
@@ -155,16 +180,22 @@ def ubah_tanggal(teks):
     return date(tahun, bulan, hari)  # date() melempar ValueError bila tanggal tidak ada
 
 
-def validasi_input(nama, kategori, tanggal, prioritas):
+def validasi_input(nama, jenis, kategori, tanggal, prioritas):
     """Memeriksa isian form tambah kegiatan.
 
+    Tugas wajib memakai mata kuliah dari DAFTAR_MATA_KULIAH;
+    Aktivitas boleh diisi nama organisasi/acara apa saja.
     Mengembalikan list pesan kesalahan; list kosong berarti semua isian valid.
     """
     kesalahan = []
     if nama.strip() == "":
         kesalahan.append(PESAN_NAMA_KOSONG)
+    if jenis not in JENIS_KEGIATAN:
+        kesalahan.append(PESAN_JENIS_SALAH)
     if kategori.strip() == "":
         kesalahan.append(PESAN_KATEGORI_KOSONG)
+    elif jenis == "Tugas" and kategori.strip() not in DAFTAR_MATA_KULIAH:
+        kesalahan.append(PESAN_MATKUL_TIDAK_ADA)
     try:
         ubah_tanggal(tanggal)
     except ValueError:
@@ -239,6 +270,27 @@ def hitung_peringatan(daftar, hari_ini=None):
         elif label == "Mendesak":
             mendesak += 1
     return terlambat, mendesak
+
+
+def ambil_pengingat(daftar, hari_ini=None):
+    """Mengembalikan list kegiatan Terlambat dan Mendesak, urut dari tenggat terdekat."""
+    hasil = []
+    for kegiatan in urutkan_tenggat(daftar):
+        if kegiatan.label_urgensi(hari_ini) in ("Terlambat", "Mendesak"):
+            hasil.append(kegiatan)
+    return hasil
+
+
+def teks_sisa_hari(sisa):
+    """Mengubah sisa hari menjadi kalimat pendek, misalnya "besok" atau "terlambat 2 hari"."""
+    if sisa < 0:
+        return f"terlambat {-sisa} hari"
+    elif sisa == 0:
+        return "hari ini"
+    elif sisa == 1:
+        return "besok"
+    else:
+        return f"{sisa} hari lagi"
 
 
 # ---------------------------------------------------------------------------

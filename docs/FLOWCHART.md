@@ -18,7 +18,7 @@ flowchart TD
     B -- Ya --> D
     C --> D["Hitung jumlah kegiatan<br/>Terlambat dan Mendesak"]
     D --> E{"Jumlah > 0?"}
-    E -- Ya --> F[/"st.warning: pengingat<br/>kegiatan terlambat dan mendesak"/]
+    E -- Ya --> F[/"st.warning: jumlah dan nama kegiatan<br/>terlambat dan mendesak (maks. 5)"/]
     E -- Tidak --> G
     F --> G[/"Pilih menu di sidebar"/]
     G --> H{"Menu?"}
@@ -36,10 +36,11 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A(["Mulai"]) --> B[/"Input: nama, jenis, kategori,<br/>tanggal DD-MM-YYYY, prioritas"/]
+    A(["Mulai"]) --> B0[/"Pilih jenis (di atas form)"/]
+    B0 --> B[/"Input: nama; mata kuliah dari daftar (Tugas)<br/>atau organisasi/acara bebas (Aktivitas);<br/>tanggal DD-MM-YYYY; prioritas"/]
     B --> C{"Tombol Simpan ditekan?"}
     C -- Tidak --> Z(["Selesai"])
-    C -- Ya --> D["kesalahan = validasi_pencatat(nama_pencatat)<br/>+ validasi_input(nama, kategori, tanggal, prioritas)"]
+    C -- Ya --> D["kesalahan = validasi_pencatat(nama_pencatat)<br/>+ validasi_input(nama, jenis, kategori, tanggal, prioritas)"]
     D --> E{"len(kesalahan) > 0?"}
     E -- Ya --> F[/"st.error: tampilkan semua<br/>pesan di list kesalahan"/]
     F --> Z
@@ -54,16 +55,20 @@ flowchart TD
     M --> Z
 ```
 
-### F1a. `validasi_input(nama, kategori, tanggal, prioritas)`
+### F1a. `validasi_input(nama, jenis, kategori, tanggal, prioritas)`
 
 ```mermaid
 flowchart TD
     A(["Mulai"]) --> B["kesalahan = []"]
     B --> C{"nama.strip() kosong?"}
-    C -- Ya --> C1["tambah 'Nama kegiatan wajib diisi'"] --> D
-    C -- Tidak --> D{"kategori.strip() kosong?"}
+    C -- Ya --> C1["tambah 'Nama kegiatan wajib diisi'"] --> J
+    C -- Tidak --> J{"jenis bukan Tugas/Aktivitas?"}
+    J -- Ya --> J1["tambah 'Jenis harus Tugas atau Aktivitas'"] --> D
+    J -- Tidak --> D{"kategori.strip() kosong?"}
     D -- Ya --> D1["tambah 'Mata kuliah/organisasi wajib diisi'"] --> E
-    D -- Tidak --> E["coba ubah_tanggal(tanggal)"]
+    D -- Tidak --> D2{"jenis == 'Tugas' dan kategori<br/>tidak ada di DAFTAR_MATA_KULIAH?"}
+    D2 -- Ya --> D3["tambah 'Mata kuliah harus dipilih<br/>dari daftar mata kuliah'"] --> E
+    D2 -- Tidak --> E["coba ubah_tanggal(tanggal)"]
     E --> F{"ValueError terjadi?"}
     F -- Ya --> F1["tambah 'Format tanggal harus DD-MM-YYYY<br/>dan tanggalnya harus ada'"] --> G
     F -- Tidak --> G{"prioritas bukan int<br/>atau di luar 1 sampai 3?"}

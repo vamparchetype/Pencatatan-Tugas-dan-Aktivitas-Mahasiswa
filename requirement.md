@@ -10,7 +10,7 @@ Dokumen ini merinci kebutuhan fungsional, kebutuhan non-fungsional, dan kasus uj
 | ID | Kebutuhan | Fitur | Fungsi/Method |
 |---|---|---|---|
 | FR-01 | Saat sesi baru dibuka, sistem memuat daftar tugas kelas dari `data_awal.py` ke `st.session_state` tepat satu kali | Inisialisasi | `inisialisasi_data()`, `buat_kegiatan()` |
-| FR-02 | Pengguna dapat menambah kegiatan dengan isian nama, jenis (Tugas/Aktivitas), mata kuliah/organisasi, tanggal tenggat `DD-MM-YYYY`, dan prioritas 1–3 | F1 | `tampilkan_form_tambah()` |
+| FR-02 | Pengguna dapat menambah kegiatan dengan isian nama, jenis (Tugas/Aktivitas), mata kuliah (Tugas, dipilih dari daftar) atau organisasi/acara (Aktivitas, teks bebas), tanggal tenggat `DD-MM-YYYY`, dan prioritas 1–3 | F1 | `tampilkan_form_tambah()` |
 | FR-03 | Sistem menolak nama atau mata kuliah/organisasi yang kosong atau hanya berisi spasi | F1 | `validasi_input()` |
 | FR-04 | Sistem menolak tanggal yang formatnya bukan `DD-MM-YYYY`, mengandung huruf, atau tidak ada di kalender | F1 | `validasi_input()`, `ubah_tanggal()` |
 | FR-05 | Sistem menolak prioritas di luar 1, 2, atau 3 | F1 | `validasi_input()` |
@@ -18,7 +18,7 @@ Dokumen ini merinci kebutuhan fungsional, kebutuhan non-fungsional, dan kasus uj
 | FR-07 | Kegiatan baru disimpan sebagai objek `Tugas` atau `Aktivitas` dengan id unik, `sumber="pribadi"`, dan `pencatat` berisi nama dari sidebar | F1 | `Tugas`, `Aktivitas`, `buat_kegiatan()` |
 | FR-08 | Sistem menghitung sisa hari setiap kegiatan terhadap tanggal hari ini | F2 | `sisa_hari()` |
 | FR-09 | Sistem memberi label Terlambat (sisa < 0), Mendesak (0–2), Segera (3–7), Aman (> 7), atau `-` bila selesai | F2 | `label_urgensi()` |
-| FR-10 | Di bagian atas halaman, sistem menampilkan peringatan berisi jumlah kegiatan Terlambat dan Mendesak bila ada | F2 | `app.py` |
+| FR-10 | Di bagian atas halaman, sistem menampilkan pengingat berisi jumlah kegiatan Terlambat dan Mendesak serta nama kegiatannya (paling banyak 5 nama, urut tenggat) bila ada | F2 | `ambil_pengingat()`, `teks_sisa_hari()` |
 | FR-11 | Daftar kegiatan ditampilkan urut dari tenggat terdekat; tenggat yang sama diurutkan dari prioritas tertinggi | F3 | `urutkan_tenggat()`, `gabung()` |
 | FR-12 | Pengurutan memakai merge sort rekursif buatan sendiri, bukan `sorted()` atau `list.sort()` | F3 | `urutkan_tenggat()` |
 | FR-13 | Pengguna dapat mencari kegiatan dengan kata kunci (tidak peka huruf besar/kecil) pada nama dan mata kuliah/organisasi | F4 | `filter_kegiatan()` |
@@ -31,7 +31,10 @@ Dokumen ini merinci kebutuhan fungsional, kebutuhan non-fungsional, dan kasus uj
 | FR-20 | Semua tabel ditampilkan lewat pandas DataFrame dari list of dict | F2–F5 | `ubah_ke_tabel()`, `ke_dict()` |
 | FR-21 | Sidebar menyediakan isian "Nama kamu" (nama pencatat) yang bertahan selama sesi | F1 | `app.py` |
 | FR-22 | Sistem menolak menyimpan kegiatan bila nama pencatat kosong atau hanya spasi; pesannya tampil bersama kesalahan lain | F1 | `validasi_pencatat()` |
-| FR-23 | Tabel kegiatan menampilkan kolom "Dicatat Oleh"; data kelas memakai nama pencatat dari `data_awal.py` | F2, F4 | `ke_dict()`, `muat_data_awal()` |
+| FR-23 | Tabel kegiatan menampilkan kolom "Dicatat Oleh" dan "Hari Kuliah"; data kelas memakai nama pencatat dari `data_awal.py` | F2, F4 | `ke_dict()`, `hari_kuliah()`, `muat_data_awal()` |
+| FR-24 | Tugas hanya boleh memakai salah satu dari 7 mata kuliah di `HARI_KULIAH`; pilihan ditampilkan dengan hari kuliahnya (misalnya "Kamis - Sistem Operasi") | F1 | `validasi_input()`, `HARI_KULIAH` |
+| FR-25 | Aktivitas (rapat, mentoring, dan sejenisnya) boleh diisi organisasi/acara apa saja dengan tenggat hari apa saja | F1 | `validasi_input()` |
+| FR-26 | Data kelas di `data_awal.py` hanya berisi Tugas dari 7 mata kuliah tersebut | Inisialisasi | `data_awal.py` |
 
 ## 2. Kebutuhan Non-Fungsional
 
@@ -142,5 +145,22 @@ Kolom "Hari ini" dipakai untuk uji F2; method menerima parameter `hari_ini` agar
 | TC-52 | "Nama kamu" hanya spasi | Ditolak dengan pesan yang sama |
 | TC-53 | "Nama kamu" = `Budi`, data valid | Tersimpan; kolom "Dicatat Oleh" berisi `Budi`; form dikosongkan |
 | TC-54 | Hapus lalu tekan "Batal" | Kegiatan tidak terhapus |
+
+### 3.8 Mata Kuliah dan Pengingat
+
+| Hari | Mata kuliah |
+|---|---|
+| Senin | Bahasa Indonesia; Organisasi dan Arsitektur Komputer |
+| Selasa | Literasi Digital dan Pembentukan Karakter |
+| Rabu | Matematika Komputer; Dasar-Dasar Pemrograman |
+| Kamis | Sistem Operasi; Desain UI/UX |
+
+| ID | Aksi | Hasil yang diharapkan |
+|---|---|---|
+| TC-55 | Tugas dengan mata kuliah `Kimia Dasar` (di luar daftar) | Ditolak: "Mata kuliah harus dipilih dari daftar mata kuliah" |
+| TC-56 | Tugas tanpa memilih mata kuliah | Ditolak: "Mata kuliah/organisasi wajib diisi" |
+| TC-57 | Aktivitas `Mentoring` dengan tenggat hari Minggu `06-12-2026` | Diterima; kolom Hari Kuliah berisi `-` |
+| TC-58 | Pilihan mata kuliah di form | Berisi 7 mata kuliah dengan label hari, urut Senin–Kamis |
+| TC-59 | Ada kegiatan dengan tenggat hari ini | Pengingat di atas halaman menyebut namanya dengan keterangan "hari ini" |
 
 Semua kasus uji yang bisa diotomatiskan ada di `tests/` (jalankan `python -m unittest discover -s tests -t .`).

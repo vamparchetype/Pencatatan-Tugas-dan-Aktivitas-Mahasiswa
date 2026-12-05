@@ -39,6 +39,7 @@ erDiagram
     }
     MATA_KULIAH {
         string nama PK
+        string hari "Senin sampai Kamis"
     }
     ORGANISASI {
         string nama PK
@@ -54,7 +55,7 @@ erDiagram
 | MATA_KULIAH – TUGAS | 1 mata kuliah memiliki 0..n tugas | Atribut `mata_kuliah` (str) pada `Tugas` |
 | ORGANISASI – AKTIVITAS | 1 organisasi mengadakan 0..n aktivitas | Atribut `organisasi` (str) pada `Aktivitas` |
 
-MATA_KULIAH dan ORGANISASI tidak disimpan sebagai daftar tersendiri. Nilainya diambil dari kegiatan yang ada dengan `set` (fungsi `ambil_kategori_unik()`), sehingga tidak ada nama ganda.
+MATA_KULIAH disimpan sebagai dict tetap `HARI_KULIAH` (nama mata kuliah ke hari kuliah) di `logika.py`; Tugas hanya boleh memakai nama dari dict ini. ORGANISASI tidak disimpan sebagai daftar tersendiri karena Aktivitas (rapat, mentoring) diisi bebas. Pilihan filter mata kuliah/organisasi diambil dari kegiatan yang ada dengan `set` (fungsi `ambil_kategori_unik()`), sehingga tidak ada nama ganda.
 
 **Data turunan (tidak disimpan):** sisa hari, label urgensi, dan rekap progres selalu dihitung ulang dari data kegiatan setiap kali skrip dijalankan, supaya tidak pernah basi.
 
@@ -78,12 +79,14 @@ classDiagram
         +label_urgensi(hari_ini) str
         +tandai_selesai() bool
         +ambil_kategori() str
+        +hari_kuliah() str
         +ke_dict(hari_ini) dict
     }
     class Tugas {
         +str mata_kuliah
         +__init__(id_kegiatan, nama, mata_kuliah, tenggat, prioritas, sumber, pencatat)
         +ambil_kategori() str
+        +hari_kuliah() str
     }
     class Aktivitas {
         +str organisasi
@@ -102,6 +105,7 @@ classDiagram
 | `label_urgensi` | `hari_ini=None` | `str` | `"-"` bila selesai; selain itu Terlambat / Mendesak / Segera / Aman (lihat PRD F2) |
 | `tandai_selesai` | – | `bool` | `True` bila status berubah; `False` bila sudah selesai sebelumnya |
 | `ambil_kategori` | – | `str` | Di `Kegiatan` mengembalikan `"-"`; ditimpa (override) di `Tugas` (mengembalikan `mata_kuliah`) dan `Aktivitas` (mengembalikan `organisasi`) |
+| `hari_kuliah` | – | `str` | Di `Kegiatan` mengembalikan `"-"`; ditimpa di `Tugas` dan mengembalikan hari dari `HARI_KULIAH` |
 | `ke_dict` | `hari_ini=None` | `dict` | Satu baris tabel untuk pandas; memakai `ambil_kategori()` sehingga berlaku untuk kedua turunan |
 
 Parameter id ditulis `id_kegiatan` agar tidak menimpa fungsi bawaan `id()`; atributnya tetap `self.id`. Atribut `pencatat` berisi nama dari isian "Nama kamu" di sidebar (data pribadi) atau dari kunci `"pencatat"` di `data_awal.py` (data kelas).
@@ -115,12 +119,14 @@ Parameter id ditulis `id_kegiatan` agar tidak menimpa fungsi bawaan `id()`; atri
 | Fungsi | Parameter | Nilai balik | Fitur |
 |---|---|---|---|
 | `ubah_tanggal(teks)` | `str` `"DD-MM-YYYY"` | `date`; melempar `ValueError` bila salah | F1 |
-| `validasi_input(nama, kategori, tanggal, prioritas)` | `str, str, str, int` | `list` pesan kesalahan (kosong = valid) | F1 |
+| `validasi_input(nama, jenis, kategori, tanggal, prioritas)` | `str, str, str, str, int` | `list` pesan kesalahan (kosong = valid); Tugas wajib memakai mata kuliah dari `HARI_KULIAH` | F1 |
 | `validasi_pencatat(nama_pencatat)` | `str` | `list` pesan kesalahan | F1 |
 | `buat_kegiatan(id_kegiatan, nama, jenis, kategori, tenggat, prioritas, sumber, pencatat)` | – | objek `Tugas` atau `Aktivitas` | F1, pemuatan data awal |
 | `simpan_kegiatan(daftar, indeks, kegiatan)` | `list, dict, Kegiatan` | – (menambah ke list dan dict) | F1 |
 | `muat_data_awal(data_awal)` | `list` of `dict` | `tuple (daftar, indeks, id_berikutnya)` | Inisialisasi |
 | `hitung_peringatan(daftar, hari_ini=None)` | `list` | `tuple (terlambat, mendesak)` | F2 |
+| `ambil_pengingat(daftar, hari_ini=None)` | `list` | `list` kegiatan Terlambat dan Mendesak, urut tenggat | F2 |
+| `teks_sisa_hari(sisa)` | `int` | `str`, misalnya `"besok"` atau `"terlambat 2 hari"` | F2 |
 | `urutkan_tenggat(daftar)` | `list` | `list` baru yang terurut (rekursif) | F3 |
 | `gabung(kiri, kanan)` | `list, list` | `list` gabungan terurut | F3 |
 | `filter_kegiatan(daftar, kata_kunci, jenis, status, kategori="Semua", hari_ini=None)` | – | `list` hasil filter | F4 |
@@ -141,6 +147,17 @@ BATAS_MENDESAK = 2                                            # hari
 BATAS_SEGERA = 7                                              # hari
 PILIHAN_STATUS = ("Semua", "Belum Selesai", "Selesai",
                   "Terlambat", "Mendesak", "Segera", "Aman")
+HARI_KULIAH = {                                               # dict mata kuliah -> hari
+    "Bahasa Indonesia": "Senin",
+    "Organisasi dan Arsitektur Komputer": "Senin",
+    "Literasi Digital dan Pembentukan Karakter": "Selasa",
+    "Matematika Komputer": "Rabu",
+    "Dasar-Dasar Pemrograman": "Rabu",
+    "Sistem Operasi": "Kamis",
+    "Desain UI/UX": "Kamis",
+}
+DAFTAR_MATA_KULIAH = tuple(HARI_KULIAH)                       # tuple nama mata kuliah
+BATAS_DAFTAR_PENGINGAT = 5                                    # nama di pengingat
 ```
 
 ---
@@ -192,9 +209,6 @@ DATA_AWAL_KELAS = [
     {"nama": "Laporan kelompok", "jenis": "Tugas",
      "kategori": "Sistem Operasi", "tenggat": "10-12-2026", "prioritas": 2,
      "pencatat": "Pengelola kelas"},
-    {"nama": "Rapat koordinasi angkatan", "jenis": "Aktivitas",
-     "kategori": "Himpunan Mahasiswa", "tenggat": "03-12-2026", "prioritas": 3,
-     "pencatat": "Pengelola kelas"},
 ]
 ```
 
@@ -208,6 +222,7 @@ Isi di atas hanya contoh format; daftar sebenarnya diisi kelompok sesuai tugas k
     "Nama": "Proyek Akhir DDP: dokumen rancangan",
     "Jenis": "Tugas",
     "Mata Kuliah/Organisasi": "Dasar-Dasar Pemrograman",
+    "Hari Kuliah": "Rabu",
     "Tenggat": "07-12-2026",
     "Sisa Hari": 7,
     "Prioritas": "Tinggi",
