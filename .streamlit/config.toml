@@ -16,6 +16,8 @@ baseFontSize = 14
 headingFontWeights = [600, 600, 600, 600, 600, 600]
 dataframeBorderColor = "#E4E4E7"
 dataframeHeaderBackgroundColor = "#FAFAFA"
+# Grafik: biru dan ungu dulu, lalu netral.
+chartCategoricalColors = ["#3B82F6", "#8B5CF6", "#18181B", "#71717A", "#22C55E", "#EF4444", "#F59E0B"]
 
 [theme.sidebar]
 backgroundColor = "#FAFAFA"

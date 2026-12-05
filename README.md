@@ -4,7 +4,7 @@ Aplikasi web Python + Streamlit untuk mencatat tugas kuliah dan aktivitas organi
 
 **Tautan aplikasi:** https://pencatatan-tugas-dan-aktivitas-mahasiswa.streamlit.app
 
-> Status: versi pertama selesai dan lolos 58 tes otomatis (Minggu 12).
+> Status: versi pertama selesai dan lolos 62 tes otomatis (Minggu 12).
 
 ---
 
@@ -16,7 +16,7 @@ Aplikasi web Python + Streamlit untuk mencatat tugas kuliah dan aktivitas organi
 | 2 | Status Tenggat Otomatis | Sisa hari dan label urgensi: Terlambat, Mendesak (≤ 2 hari), Segera (≤ 7 hari), Aman. Pengingat di atas halaman menyebut nama kegiatan yang terlambat dan mendesak. |
 | 3 | Urutkan Berdasarkan Tenggat | Merge sort rekursif; tenggat terdekat di atas, prioritas sebagai pembanding kedua. |
 | 4 | Cari, Filter, Tandai Selesai, Hapus | Cari dengan kata kunci; saring per jenis, status, dan mata kuliah/organisasi. Hapus selalu meminta konfirmasi. |
-| 5 | Rekap Progres | Total, selesai, terlambat, persentase, dan progres per mata kuliah/organisasi. |
+| 5 | Rekap Progres | Total, selesai, terlambat, persentase, grafik garis progres (biru: total kegiatan, ungu: selesai), dan progres per mata kuliah/organisasi. |
 
 Prioritas: **1 = Tinggi, 2 = Sedang, 3 = Rendah**.
 
@@ -33,9 +33,10 @@ Jadwal mata kuliah TI01-Siang:
 
 1. Buka tautan aplikasi. Daftar tugas bersama kelas TI01-Siang sudah tampil.
 2. Isi **Nama kamu** di sidebar. Nama ini dicatat di kolom "Dicatat Oleh" pada setiap kegiatan yang kamu tambahkan.
-3. Pilih **Tambah Kegiatan** di sidebar untuk mencatat tugas atau aktivitas sendiri.
-4. Pilih **Daftar Kegiatan** untuk melihat urutan tenggat, mencari, menyaring, menandai selesai, atau menghapus.
-5. Pilih **Rekap Progres** untuk melihat ringkasan.
+3. Pindah halaman lewat menu di sidebar (klik langsung) atau tombol hamburger ☰ di samping judul. Tombol hamburger berguna di HP saat sidebar tertutup.
+4. Pilih **Tambah Kegiatan** untuk mencatat tugas atau aktivitas sendiri.
+5. Pilih **Daftar Kegiatan** untuk melihat urutan tenggat, mencari, menyaring, menandai selesai, atau menghapus.
+6. Pilih **Rekap Progres** untuk melihat ringkasan dan grafik progres.
 
 > **Catatan penyimpanan:** aplikasi tidak memakai database. Kegiatan yang kamu tambahkan dan status selesai hanya tersimpan selama tab browser terbuka. Saat halaman di-refresh, data kembali ke daftar tugas kelas.
 
@@ -84,7 +85,12 @@ Data kelas hanya berisi Tugas, dan `kategori` harus sama persis dengan nama di `
 
 ```
 Pencatatan-Tugas-dan-Aktivitas-Mahasiswa/
-├── app.py            # antarmuka Streamlit
+├── app.py            # titik masuk: menu sidebar, tombol hamburger, pengingat
+├── tampilan.py       # daftar halaman (menu), data sesi, pesan, pengingat
+├── app_pages/
+│   ├── daftar.py     # halaman Daftar Kegiatan
+│   ├── tambah.py     # halaman Tambah Kegiatan
+│   └── rekap.py      # halaman Rekap Progres (metrik, grafik garis, tabel)
 ├── logika.py         # class Kegiatan, Tugas, Aktivitas dan fungsi logika
 ├── data_awal.py      # daftar tugas bersama kelas
 ├── requirements.txt  # library untuk deploy: streamlit, pandas
@@ -110,7 +116,7 @@ Pencatatan-Tugas-dan-Aktivitas-Mahasiswa/
 | Perulangan | Pencarian, filter, rekap, pembuatan tabel |
 | List, dict, tuple, set | `daftar_kegiatan` (list), `indeks` (dict), nilai balik `hitung_rekap()` (tuple), mata kuliah unik (set) |
 | Fungsi | Semua logika di fungsi berparameter dengan nilai balik |
-| Modul | `app.py`, `logika.py`, `data_awal.py` |
+| Modul | `app.py`, `tampilan.py`, `app_pages/`, `logika.py`, `data_awal.py` |
 | Class dan objek | `Kegiatan` dengan atribut dan method |
 | Inheritance (nilai tambah) | `Tugas` dan `Aktivitas` turunan `Kegiatan` |
 | Rekursif (nilai tambah) | `urutkan_tenggat()` dengan merge sort |
@@ -142,6 +148,6 @@ Sesuai ketentuan tugas, penggunaan AI dicantumkan di sini.
 | Alat | Dipakai untuk | Bagian |
 |---|---|---|
 | Claude (Anthropic) | Menyusun draf dokumen rancangan (PRD, ERD, flowchart, spesifikasi kebutuhan, README) dari proposal kelompok; draf ditinjau dan disesuaikan oleh tim | `docs/`, `requirement.md`, `README.md` |
-| Claude (Anthropic) | Menulis kode aplikasi, tes otomatis, dan tema berdasarkan dokumen rancangan; menambahkan fitur nama pencatat, konfirmasi hapus, pilihan mata kuliah sesuai jadwal, dan pengingat bernama | `app.py`, `logika.py`, `data_awal.py`, `tests/`, `.streamlit/config.toml` |
+| Claude (Anthropic) | Menulis kode aplikasi, tes otomatis, dan tema berdasarkan dokumen rancangan; menambahkan fitur nama pencatat, konfirmasi hapus, pilihan mata kuliah sesuai jadwal, pengingat bernama, menu sidebar + hamburger, dan grafik progres | `app.py`, `tampilan.py`, `app_pages/`, `logika.py`, `data_awal.py`, `tests/`, `.streamlit/config.toml` |
 
 Tambahkan baris baru bila AI dipakai untuk memahami konsep atau mencari penyebab error saat menulis kode. Setiap baris kode tetap ditulis dan harus bisa dijelaskan oleh anggota kelompok.

@@ -155,26 +155,25 @@ Pilihan filter:
 |---|---|
 | Input | Seluruh kegiatan di sesi |
 | Proses | `hitung_rekap(daftar)` memakai perulangan untuk menghitung total, selesai, dan terlambat; persentase = `selesai / total * 100` dengan pengecekan `total > 0`, dibulatkan 1 desimal; jumlah total dan selesai per mata kuliah/organisasi dikumpulkan ke dictionary. Hasil dikembalikan sebagai tuple. |
-| Output | Empat `st.metric` (Total, Selesai, Terlambat, Persentase) dan tabel progres per mata kuliah/organisasi |
+| Output | Empat `st.metric` (Total, Selesai, Terlambat, Persentase); grafik garis progres kumulatif per tanggal tenggat (`st.echarts_chart`, biru = total kegiatan, ungu = selesai, data dari `hitung_progres_kumulatif()`); tabel progres per mata kuliah/organisasi |
 | Konsep DDP | Perulangan agregasi; dictionary; tuple sebagai nilai balik; operator aritmatika dan pembulatan; modul |
 
 **Kriteria penerimaan:** saat tidak ada kegiatan, persentase bernilai 0.0 dan tidak terjadi `ZeroDivisionError`.
 
 ## 6. Alur Halaman
 
-Navigasi memakai `st.sidebar.selectbox("Menu", ...)` dengan tiga halaman:
+Navigasi memakai `st.navigation` dengan tiga `st.Page` (file di `app_pages/`). Menu tampil sebagai daftar yang langsung bisa diklik di sidebar, bukan dropdown. Tombol hamburger (`st.menu_button` berikon ☰) di samping judul membuka menu yang sama; berguna di layar kecil saat sidebar tertutup.
 
 ```
-┌──────────────────────────────────────────────┐
-│ Pencatatan Tugas & Aktivitas Mahasiswa       │
-│ ⚠ 2 kegiatan terlambat, 3 kegiatan mendesak  │  ← reminder (F2)
-├──────────────────────────────────────────────┤
-│ Menu: [Daftar Kegiatan ▾]                    │
-│                                              │
-│ 1. Daftar Kegiatan  → F2, F3, F4             │
-│ 2. Tambah Kegiatan  → F1                     │
-│ 3. Rekap Progres    → F5                     │
-└──────────────────────────────────────────────┘
+┌───────────────────┬───────────────────────────────────────────┐
+│ AntiDeadline      │ ☰  Pencatatan Tugas & Aktivitas Mahasiswa │
+│ ▸ Daftar Kegiatan │ ⚠ Pengingat: 1 terlambat, 1 mendesak      │  ← reminder (F2)
+│   Tambah Kegiatan │                                           │
+│   Rekap Progres   │ Isi halaman yang dipilih:                 │
+│ ───────────────── │ 1. Daftar Kegiatan  → F2, F3, F4          │
+│ Nama kamu [     ] │ 2. Tambah Kegiatan  → F1                  │
+│                   │ 3. Rekap Progres    → F5                  │
+└───────────────────┴───────────────────────────────────────────┘
 ```
 
 ## 7. Batasan Teknis (dari ketentuan tugas)
@@ -182,7 +181,7 @@ Navigasi memakai `st.sidebar.selectbox("Menu", ...)` dengan tiga halaman:
 | Batasan | Penerapan |
 |---|---|
 | Library | `streamlit` (wajib) dan `pandas` hanya untuk menampilkan tabel. Modul standar `datetime` dipakai hanya untuk mengambil tanggal hari ini dan selisih hari. **Perlu konfirmasi ke dosen.** |
-| Komponen Streamlit | Hanya komponen dasar: `st.text_input`, `st.number_input`, `st.selectbox`, `st.button`, `st.form`, `st.write`, `st.metric`, `st.table`/`st.dataframe`, ditambah `st.success`/`st.error`/`st.warning`/`st.info` untuk pesan |
+| Komponen Streamlit | Komponen dasar: `st.text_input`, `st.number_input`, `st.selectbox`, `st.button`, `st.form`, `st.write`, `st.metric`, `st.table`/`st.dataframe`, ditambah `st.success`/`st.error`/`st.warning`/`st.info` untuk pesan. Atas permintaan pengembang ditambah `st.navigation`/`st.Page` (menu sidebar), `st.menu_button` (hamburger), dan `st.echarts_chart` (grafik rekap); semuanya bawaan Streamlit, tanpa library tambahan. **Perlu konfirmasi ke dosen.** |
 | Penyimpanan | `st.session_state`; data awal di `data_awal.py` |
 | Modul | Minimal 2 file `.py`; `app.py` hanya memanggil fungsi dan class |
 | Deploy | Streamlit Community Cloud dari repositori GitHub publik |
@@ -191,7 +190,9 @@ Navigasi memakai `st.sidebar.selectbox("Menu", ...)` dengan tiga halaman:
 
 ```
 Pencatatan-Tugas-dan-Aktivitas-Mahasiswa/
-├── app.py            # antarmuka Streamlit: inisialisasi_data(), tampilkan_form_tambah(), halaman
+├── app.py            # titik masuk: st.navigation (menu sidebar), tombol hamburger, pengingat
+├── tampilan.py       # HALAMAN (list of dict menu), inisialisasi_data(), pesan, pengingat
+├── app_pages/        # daftar.py (F2–F4), tambah.py (F1), rekap.py (F5)
 ├── logika.py         # class Kegiatan/Tugas/Aktivitas + seluruh fungsi logika
 ├── data_awal.py      # DATA_AWAL_KELAS: list of dict tugas bersama kelas
 ├── requirements.txt  # streamlit, pandas
@@ -216,7 +217,7 @@ Rincian class, struktur data, dan `st.session_state` ada di [ERD.md](ERD.md). Al
 | Perulangan | Wajib | `filter_kegiatan()`, `hitung_rekap()`, `ubah_ke_tabel()`, pemuatan data awal |
 | List dan koleksi | Wajib | List `daftar_kegiatan`; dict `indeks {id: objek}`; dict `LABEL_PRIORITAS`; tuple `JENIS_KEGIATAN` dan nilai balik `hitung_rekap()`; set mata kuliah/organisasi unik |
 | Fungsi dan prosedur | Wajib | Semua logika di fungsi berparameter dengan nilai balik di `logika.py` |
-| Modul | Wajib | `app.py`, `logika.py`, `data_awal.py` |
+| Modul | Wajib | `app.py`, `tampilan.py`, `app_pages/`, `logika.py`, `data_awal.py` |
 | Class dan objek | Wajib | `Kegiatan` dengan atribut dan method |
 | Inheritance | Nilai tambah | `Tugas` dan `Aktivitas` turunan `Kegiatan`; method `ambil_kategori()` ditimpa di tiap turunan |
 | Rekursif | Nilai tambah | `urutkan_tenggat()` dengan merge sort |
@@ -244,6 +245,8 @@ Fungsi tambahan yang belum ada di proposal: `hapus_kegiatan()`, `ambil_kategori_
 | Mata kuliah | Teks bebas | Tugas memilih dari 7 mata kuliah jadwal (Senin–Kamis); Aktivitas bebas | Nama mata kuliah konsisten untuk filter dan rekap; rapat dan mentoring tetap fleksibel |
 | Pengingat | Jumlah Terlambat dan Mendesak | Jumlah + nama kegiatan (maks. 5) | Aplikasi dipakai untuk pencatatan sekaligus pengingat |
 | Nama pencatat | – | Isian "Nama kamu" di sidebar; atribut `pencatat` dan kolom "Dicatat Oleh" | Mengetahui siapa yang mencatat setiap kegiatan. Tanpa database, catatan pribadi orang lain tetap tidak terlihat; nama pencatat data kelas terlihat semua orang |
+| Navigasi | `st.sidebar.selectbox("Menu")` | Menu daftar di sidebar (`st.navigation`) + tombol hamburger | Halaman bisa langsung diklik tanpa membuka dropdown; tetap mudah dipakai di HP |
+| Rekap | Metrik + tabel | Ditambah grafik garis progres kumulatif biru–ungu | Perkembangan penyelesaian terlihat sekilas dan langsung berubah saat data berubah |
 
 ## 12. Jadwal
 

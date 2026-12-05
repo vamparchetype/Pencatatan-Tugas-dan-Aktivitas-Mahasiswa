@@ -136,6 +136,7 @@ Parameter id ditulis `id_kegiatan` agar tidak menimpa fungsi bawaan `id()`; atri
 | `hapus_kegiatan(daftar, indeks, id_kegiatan)` | `list, dict, int` | `bool` | F4 |
 | `hitung_rekap(daftar, hari_ini=None)` | `list` | `tuple (total, selesai, terlambat, persen, per_kategori)` | F5 |
 | `ubah_rekap_ke_tabel(per_kategori)` | `dict` | `list` of `dict` untuk tabel rekap | F5 |
+| `hitung_progres_kumulatif(daftar)` | `list` | `list` of `dict` `{"Tanggal", "Total", "Selesai"}` kumulatif per tanggal tenggat, untuk grafik garis | F5 |
 | `ubah_ke_tabel(daftar, hari_ini=None)` | `list` | `list` of `dict` untuk `pd.DataFrame` | F2–F5 |
 
 ### Konstanta

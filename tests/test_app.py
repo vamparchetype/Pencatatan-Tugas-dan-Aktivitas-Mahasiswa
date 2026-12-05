@@ -13,6 +13,9 @@ from streamlit.testing.v1 import AppTest
 from data_awal import DATA_AWAL_KELAS
 
 FILE_APP = str(Path(__file__).resolve().parent.parent / "app.py")
+HALAMAN_DAFTAR = "app_pages/daftar.py"
+HALAMAN_TAMBAH = "app_pages/tambah.py"
+HALAMAN_REKAP = "app_pages/rekap.py"
 
 
 def buka_app():
@@ -49,13 +52,18 @@ class TestApp(unittest.TestCase):
 
     def test_semua_halaman_terbuka_tanpa_error(self):
         at = buka_app()
-        for menu in ("Tambah Kegiatan", "Rekap Progres", "Daftar Kegiatan"):
-            at.selectbox(key="menu").select(menu).run()
-            self.assertFalse(at.exception, menu)
+        for halaman in (HALAMAN_TAMBAH, HALAMAN_REKAP, HALAMAN_DAFTAR):
+            at.switch_page(halaman).run()
+            self.assertFalse(at.exception, halaman)
+        self.assertFalse(at.selectbox(key="filter_jenis").disabled)  # kembali ke Daftar
+
+    def test_menu_sidebar_bukan_dropdown(self):
+        at = buka_app()
+        self.assertNotIn("menu", [s.key for s in at.selectbox])
 
     def test_tambah_tanpa_nama_pencatat_ditolak(self):
         at = buka_app()
-        at.selectbox(key="menu").select("Tambah Kegiatan").run()
+        at.switch_page(HALAMAN_TAMBAH).run()
         isi_form(at)
         self.assertFalse(at.exception)
         self.assertTrue(at.error)
@@ -65,7 +73,7 @@ class TestApp(unittest.TestCase):
     def test_tc15_semua_kesalahan_tampil_dan_isian_tetap(self):
         at = buka_app()
         at.text_input(key="nama_pencatat").set_value("Budi").run()
-        at.selectbox(key="menu").select("Tambah Kegiatan").run()
+        at.switch_page(HALAMAN_TAMBAH).run()
         isi_form(at, nama="", tanggal="31-02-2026")
         self.assertIn("Nama kegiatan wajib diisi", at.error[0].value)
         self.assertIn("Format tanggal", at.error[0].value)
@@ -74,12 +82,12 @@ class TestApp(unittest.TestCase):
     def test_tc01_tc48_tambah_lalu_pindah_menu(self):
         at = buka_app()
         at.text_input(key="nama_pencatat").set_value("Budi").run()
-        at.selectbox(key="menu").select("Tambah Kegiatan").run()
+        at.switch_page(HALAMAN_TAMBAH).run()
         isi_form(at)
         self.assertFalse(at.exception)
         self.assertTrue(at.success)
         self.assertEqual(at.text_input(key="form_nama").value, "")   # form dikosongkan
-        at.selectbox(key="menu").select("Daftar Kegiatan").run()
+        at.switch_page(HALAMAN_DAFTAR).run()
         tabel = at.dataframe[0].value
         self.assertEqual(len(tabel), len(DATA_AWAL_KELAS) + 1)
         baris_baru = tabel[tabel["Nama"] == "Laporan Praktikum"].iloc[0]
@@ -89,7 +97,7 @@ class TestApp(unittest.TestCase):
     def test_tugas_tanpa_mata_kuliah_ditolak(self):
         at = buka_app()
         at.text_input(key="nama_pencatat").set_value("Budi").run()
-        at.selectbox(key="menu").select("Tambah Kegiatan").run()
+        at.switch_page(HALAMAN_TAMBAH).run()
         isi_form(at, kategori=None)
         self.assertIn("Mata kuliah/organisasi wajib diisi", at.error[0].value)
         self.assertEqual(at.selectbox(key="form_matkul").options[0], "Senin - Bahasa Indonesia")
@@ -97,14 +105,14 @@ class TestApp(unittest.TestCase):
     def test_aktivitas_bebas_dan_muncul_di_pengingat(self):
         at = buka_app()
         at.text_input(key="nama_pencatat").set_value("Budi").run()
-        at.selectbox(key="menu").select("Tambah Kegiatan").run()
+        at.switch_page(HALAMAN_TAMBAH).run()
         hari_ini = date.today().strftime("%d-%m-%Y")
         isi_form(at, nama="Mentoring angkatan", kategori="Mentoring", tanggal=hari_ini,
                  jenis="Aktivitas")
         self.assertFalse(at.exception)
         self.assertTrue(at.success)
         self.assertIn("Mentoring angkatan (Mentoring): hari ini", at.warning[0].value)
-        at.selectbox(key="menu").select("Daftar Kegiatan").run()
+        at.switch_page(HALAMAN_DAFTAR).run()
         tabel = at.dataframe[0].value
         baris = tabel[tabel["Nama"] == "Mentoring angkatan"].iloc[0]
         self.assertEqual(baris["Jenis"], "Aktivitas")
@@ -148,15 +156,35 @@ class TestApp(unittest.TestCase):
         self.assertFalse(at.exception)
         self.assertFalse(at.dataframe)
         self.assertIn("Belum ada kegiatan", at.info[0].value)
-        at.selectbox(key="menu").select("Rekap Progres").run()
+        at.switch_page(HALAMAN_REKAP).run()
         self.assertFalse(at.exception)
         self.assertEqual(at.metric[3].value, "0.0%")
 
     def test_rekap_menampilkan_metrik_dan_tabel(self):
         at = buka_app()
-        at.selectbox(key="menu").select("Rekap Progres").run()
+        at.switch_page(HALAMAN_REKAP).run()
         self.assertEqual(at.metric[0].value, str(len(DATA_AWAL_KELAS)))
         self.assertEqual(len(at.table), 1)
+
+    def test_rekap_grafik_garis_biru_dan_ungu(self):
+        at = buka_app()
+        at.switch_page(HALAMAN_REKAP).run()
+        self.assertFalse(at.exception)
+        grafik = at.echarts_chart[0]
+        seri = grafik.spec["series"]
+        self.assertEqual([s["type"] for s in seri], ["line", "line"])
+        self.assertEqual([s["itemStyle"]["color"] for s in seri], ["#3B82F6", "#8B5CF6"])
+        sumber = grafik.spec["dataset"]["source"]
+        data = grafik.datasets[sumber["name"]]
+        self.assertEqual(int(data["Total"].iloc[-1]), len(DATA_AWAL_KELAS))
+
+    def test_grafik_berubah_setelah_tandai_selesai(self):
+        at = buka_app()
+        at.button(key="tombol_selesai").click().run()
+        at.switch_page(HALAMAN_REKAP).run()
+        grafik = at.echarts_chart[0]
+        data = grafik.datasets[grafik.spec["dataset"]["source"]["name"]]
+        self.assertEqual(int(data["Selesai"].iloc[-1]), 1)
 
 
 if __name__ == "__main__":

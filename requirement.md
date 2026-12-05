@@ -28,6 +28,8 @@ Dokumen ini merinci kebutuhan fungsional, kebutuhan non-fungsional, dan kasus uj
 | FR-17 | Pengguna dapat menghapus kegiatan dari sesi setelah menekan konfirmasi "Ya, hapus" | F4 | `hapus_kegiatan()` |
 | FR-18 | Sistem menampilkan total kegiatan, jumlah selesai, jumlah terlambat, dan persentase penyelesaian | F5 | `hitung_rekap()` |
 | FR-19 | Sistem menampilkan tabel jumlah total dan selesai per mata kuliah/organisasi | F5 | `hitung_rekap()` |
+| FR-27 | Halaman Rekap menampilkan grafik garis progres kumulatif per tanggal tenggat: garis biru = total kegiatan, garis ungu = selesai; grafik berubah saat data berubah | F5 | `hitung_progres_kumulatif()` |
+| FR-28 | Menu halaman tampil sebagai daftar yang bisa diklik di sidebar (bukan dropdown), dan bisa dibuka juga lewat tombol hamburger di samping judul | Navigasi | `app.py`, `tampilan.py` |
 | FR-20 | Semua tabel ditampilkan lewat pandas DataFrame dari list of dict | F2–F5 | `ubah_ke_tabel()`, `ke_dict()` |
 | FR-21 | Sidebar menyediakan isian "Nama kamu" (nama pencatat) yang bertahan selama sesi | F1 | `app.py` |
 | FR-22 | Sistem menolak menyimpan kegiatan bila nama pencatat kosong atau hanya spasi; pesannya tampil bersama kesalahan lain | F1 | `validasi_pencatat()` |
@@ -42,7 +44,7 @@ Dokumen ini merinci kebutuhan fungsional, kebutuhan non-fungsional, dan kasus uj
 |---|---|---|
 | NFR-01 | Keandalan | Tidak ada input pengguna yang menimbulkan traceback/error Streamlit |
 | NFR-02 | Keandalan | Tidak terjadi `ZeroDivisionError` saat belum ada kegiatan |
-| NFR-03 | Modularitas | `app.py` hanya berisi tampilan dan pemanggilan fungsi; seluruh logika ada di `logika.py` |
+| NFR-03 | Modularitas | `app.py`, `tampilan.py`, dan `app_pages/` hanya berisi tampilan dan pemanggilan fungsi; seluruh logika ada di `logika.py` |
 | NFR-04 | Modularitas | Data awal terpisah di `data_awal.py` |
 | NFR-05 | Kualitas kode | Setiap fungsi dan method punya docstring; nama variabel dan fungsi berbahasa Indonesia dengan `snake_case`; class dengan `PascalCase` |
 | NFR-06 | Kualitas kode | Fungsi pendek dan fokus pada satu tugas |
@@ -128,12 +130,15 @@ Kolom "Hari ini" dipakai untuk uji F2; method menerima parameter `hari_ini` agar
 | TC-45 | 4 kegiatan, semua selesai | Persentase `100.0` |
 | TC-46 | 2 tugas DDP (1 selesai) dan 1 aktivitas Himpunan (0 selesai) | `per_kategori` = `{"Dasar-Dasar Pemrograman": {"total": 2, "selesai": 1}, "Himpunan Mahasiswa": {"total": 1, "selesai": 0}}` |
 | TC-47 | 1 kegiatan terlambat yang kemudian ditandai selesai | `terlambat` tidak menghitungnya lagi |
+| TC-60 | Tenggat 03-12 (selesai), 10-12 (selesai), 10-12, 20-12 | Progres kumulatif: 03-12 → total 1, selesai 1; 10-12 → 3, 2; 20-12 → 4, 2 |
+| TC-61 | Buka Rekap Progres, lalu tandai satu kegiatan selesai dan kembali ke Rekap | Grafik punya 2 garis (biru, ungu); titik terakhir garis ungu naik menjadi 1 |
 
 ### 3.6 Sesi dan Deploy
 
 | ID | Aksi | Hasil yang diharapkan |
 |---|---|---|
 | TC-48 | Tambah kegiatan lalu pindah menu | Kegiatan tetap ada (session_state bertahan) |
+| TC-62 | Pilih "Rekap Progres" dari tombol hamburger ☰ | Pindah ke halaman Rekap Progres; menu sidebar menandai halaman itu |
 | TC-49 | Tambah kegiatan lalu refresh browser | Data pribadi hilang; data kelas dimuat ulang (perilaku yang disengaja) |
 | TC-50 | Buka tautan `*.streamlit.app` dari perangkat lain | Aplikasi terbuka tanpa error dan menampilkan data kelas |
 

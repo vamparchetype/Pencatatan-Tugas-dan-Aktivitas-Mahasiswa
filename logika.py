@@ -439,6 +439,29 @@ def ubah_rekap_ke_tabel(per_kategori):
     return baris
 
 
+def hitung_progres_kumulatif(daftar):
+    """Menghitung progres kumulatif per tanggal tenggat untuk grafik garis.
+
+    Untuk setiap tanggal tenggat (urut), "Total" = jumlah kegiatan yang tenggatnya
+    sampai tanggal itu, "Selesai" = berapa di antaranya yang sudah selesai.
+    Mengembalikan list of dict {"Tanggal": "DD-MM-YYYY", "Total": int, "Selesai": int}.
+    """
+    hasil = []
+    total = 0
+    selesai = 0
+    for kegiatan in urutkan_tenggat(daftar):
+        total += 1
+        if kegiatan.selesai:
+            selesai += 1
+        tanggal = kegiatan.tenggat.strftime("%d-%m-%Y")
+        if len(hasil) > 0 and hasil[-1]["Tanggal"] == tanggal:
+            hasil[-1]["Total"] = total             # tanggal sama: perbarui titik terakhir
+            hasil[-1]["Selesai"] = selesai
+        else:
+            hasil.append({"Tanggal": tanggal, "Total": total, "Selesai": selesai})
+    return hasil
+
+
 def ubah_ke_tabel(daftar, hari_ini=None):
     """Mengubah list kegiatan menjadi list of dict untuk pandas DataFrame."""
     tabel = []

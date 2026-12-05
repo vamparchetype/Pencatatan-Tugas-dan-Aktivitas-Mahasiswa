@@ -18,6 +18,7 @@ from logika import (
     filter_kegiatan,
     hapus_kegiatan,
     hitung_peringatan,
+    hitung_progres_kumulatif,
     hitung_rekap,
     muat_data_awal,
     simpan_kegiatan,
@@ -333,6 +334,18 @@ class TestF5Rekap(unittest.TestCase):
         baris = ubah_rekap_ke_tabel({"OS": {"total": 3, "selesai": 1}})
         self.assertEqual(baris, [{"Mata Kuliah/Organisasi": "OS", "Total": 3,
                                   "Selesai": 1, "Progres": "33.3%"}])
+
+    def test_progres_kumulatif(self):
+        daftar = [tugas(1, "10-12-2026"), tugas(2, "03-12-2026"), tugas(3, "10-12-2026"),
+                  tugas(4, "20-12-2026")]
+        daftar[1].tandai_selesai()
+        daftar[2].tandai_selesai()
+        self.assertEqual(hitung_progres_kumulatif(daftar), [
+            {"Tanggal": "03-12-2026", "Total": 1, "Selesai": 1},
+            {"Tanggal": "10-12-2026", "Total": 3, "Selesai": 2},
+            {"Tanggal": "20-12-2026", "Total": 4, "Selesai": 2},
+        ])
+        self.assertEqual(hitung_progres_kumulatif([]), [])
 
     def test_ke_dict_berisi_pencatat(self):
         baris = tugas(1, "10-12-2026").ke_dict(HARI_INI)

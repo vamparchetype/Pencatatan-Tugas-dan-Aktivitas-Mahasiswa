@@ -20,8 +20,8 @@ flowchart TD
     D --> E{"Jumlah > 0?"}
     E -- Ya --> F[/"st.warning: jumlah dan nama kegiatan<br/>terlambat dan mendesak (maks. 5)"/]
     E -- Tidak --> G
-    F --> G[/"Pilih menu di sidebar"/]
-    G --> H{"Menu?"}
+    F --> G[/"Pilih halaman: klik menu sidebar (st.navigation)<br/>atau tombol hamburger ☰ (st.menu_button)"/]
+    G --> H{"Halaman?"}
     H -- "Daftar Kegiatan" --> I["Halaman Daftar:<br/>F3 urutkan, F2 status,<br/>F4 cari, filter, tandai, hapus"]
     H -- "Tambah Kegiatan" --> J["Halaman Tambah:<br/>F1 tampilkan_form_tambah()"]
     H -- "Rekap Progres" --> K["Halaman Rekap:<br/>F5 hitung_rekap()"]
@@ -244,7 +244,7 @@ flowchart TD
     O(["Kembalikan tuple<br/>(total, selesai, terlambat, persen, per_kategori)"])
 ```
 
-### Tampilan halaman Rekap (`app.py`)
+### Tampilan halaman Rekap (`app_pages/rekap.py`)
 
 ```mermaid
 flowchart TD
@@ -253,5 +253,7 @@ flowchart TD
     C --> D{"total > 0?"}
     D -- Tidak --> E[/"st.info: belum ada kegiatan"/] --> Z(["Selesai"])
     D -- Ya --> F["Ubah per_kategori ke list of dict<br/>(perulangan)"]
-    F --> G[/"st.table: progres per<br/>mata kuliah/organisasi"/] --> Z
+    F --> P["hitung_progres_kumulatif(daftar):<br/>urutkan_tenggat, lalu perulangan<br/>menjumlah total dan selesai per tanggal"]
+    P --> Q[/"st.echarts_chart: garis biru (total)<br/>dan ungu (selesai)"/]
+    Q --> G[/"st.table: progres per<br/>mata kuliah/organisasi"/] --> Z
 ```
