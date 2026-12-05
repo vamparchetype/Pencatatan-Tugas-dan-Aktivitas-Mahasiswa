@@ -1,0 +1,395 @@
+"""Logika aplikasi Pencatatan Tugas & Aktivitas Mahasiswa.
+
+Modul ini berisi class Kegiatan, Tugas, Aktivitas dan seluruh fungsi logika.
+Modul ini sengaja tidak memakai streamlit, sehingga setiap fungsi bisa diuji
+tanpa antarmuka (lihat folder tests/).
+"""
+
+from datetime import date
+
+JENIS_KEGIATAN = ("Tugas", "Aktivitas")                       # tuple, tidak berubah
+LABEL_PRIORITAS = {1: "Tinggi", 2: "Sedang", 3: "Rendah"}     # dict
+BATAS_MENDESAK = 2                                            # hari
+BATAS_SEGERA = 7                                              # hari
+PILIHAN_STATUS = ("Semua", "Belum Selesai", "Selesai",
+                  "Terlambat", "Mendesak", "Segera", "Aman")
+
+PESAN_NAMA_KOSONG = "Nama kegiatan wajib diisi"
+PESAN_KATEGORI_KOSONG = "Mata kuliah/organisasi wajib diisi"
+PESAN_TANGGAL_SALAH = ("Format tanggal harus DD-MM-YYYY dan tanggalnya harus ada "
+                       "di kalender, misalnya 07-12-2026")
+PESAN_PRIORITAS_SALAH = "Prioritas harus 1, 2, atau 3"
+PESAN_PENCATAT_KOSONG = "Nama kamu wajib diisi di sidebar (dicatat sebagai pencatat)"
+
+
+# ---------------------------------------------------------------------------
+# Class
+# ---------------------------------------------------------------------------
+
+class Kegiatan:
+    """Satu kegiatan mahasiswa: tugas kuliah atau aktivitas organisasi."""
+
+    def __init__(self, id_kegiatan, nama, jenis, tenggat, prioritas, sumber, pencatat):
+        """Membuat kegiatan baru yang belum selesai.
+
+        Parameter:
+            id_kegiatan (int): id unik kegiatan.
+            nama (str): nama kegiatan.
+            jenis (str): "Tugas" atau "Aktivitas".
+            tenggat (date): tanggal tenggat.
+            prioritas (int): 1 = Tinggi, 2 = Sedang, 3 = Rendah.
+            sumber (str): "kelas" (dari data_awal.py) atau "pribadi".
+            pencatat (str): nama mahasiswa yang mencatat kegiatan ini.
+        """
+        self.id = id_kegiatan
+        self.nama = nama
+        self.jenis = jenis
+        self.tenggat = tenggat
+        self.prioritas = prioritas
+        self.selesai = False
+        self.sumber = sumber
+        self.pencatat = pencatat
+
+    def sisa_hari(self, hari_ini=None):
+        """Mengembalikan selisih hari dari hari_ini ke tenggat (negatif = lewat).
+
+        Parameter hari_ini dipakai saat pengujian; bila kosong memakai tanggal hari ini.
+        """
+        if hari_ini is None:
+            hari_ini = date.today()
+        return (self.tenggat - hari_ini).days
+
+    def label_urgensi(self, hari_ini=None):
+        """Mengembalikan label Terlambat, Mendesak, Segera, Aman, atau "-" bila selesai."""
+        if self.selesai:
+            return "-"
+        sisa = self.sisa_hari(hari_ini)
+        if sisa < 0:
+            return "Terlambat"
+        elif sisa <= BATAS_MENDESAK:
+            return "Mendesak"
+        elif sisa <= BATAS_SEGERA:
+            return "Segera"
+        else:
+            return "Aman"
+
+    def tandai_selesai(self):
+        """Menandai kegiatan selesai. Mengembalikan True bila status berubah."""
+        if self.selesai:
+            return False
+        self.selesai = True
+        return True
+
+    def ambil_kategori(self):
+        """Mengembalikan mata kuliah/organisasi. Ditimpa (override) oleh class turunan."""
+        return "-"
+
+    def ke_dict(self, hari_ini=None):
+        """Mengubah kegiatan menjadi satu baris tabel (dict) untuk pandas."""
+        if self.selesai:
+            status = "Selesai"
+        else:
+            status = "Belum Selesai"
+        return {
+            "ID": self.id,
+            "Nama": self.nama,
+            "Jenis": self.jenis,
+            "Mata Kuliah/Organisasi": self.ambil_kategori(),
+            "Tenggat": self.tenggat.strftime("%d-%m-%Y"),
+            "Sisa Hari": self.sisa_hari(hari_ini),
+            "Prioritas": LABEL_PRIORITAS[self.prioritas],
+            "Urgensi": self.label_urgensi(hari_ini),
+            "Status": status,
+            "Dicatat Oleh": self.pencatat,
+            "Sumber": self.sumber,
+        }
+
+
+class Tugas(Kegiatan):
+    """Tugas kuliah yang terikat pada satu mata kuliah."""
+
+    def __init__(self, id_kegiatan, nama, mata_kuliah, tenggat, prioritas, sumber, pencatat):
+        """Membuat tugas; jenis otomatis "Tugas"."""
+        super().__init__(id_kegiatan, nama, "Tugas", tenggat, prioritas, sumber, pencatat)
+        self.mata_kuliah = mata_kuliah
+
+    def ambil_kategori(self):
+        """Mengembalikan nama mata kuliah."""
+        return self.mata_kuliah
+
+
+class Aktivitas(Kegiatan):
+    """Aktivitas non-akademik yang diadakan satu organisasi."""
+
+    def __init__(self, id_kegiatan, nama, organisasi, tenggat, prioritas, sumber, pencatat):
+        """Membuat aktivitas; jenis otomatis "Aktivitas"."""
+        super().__init__(id_kegiatan, nama, "Aktivitas", tenggat, prioritas, sumber, pencatat)
+        self.organisasi = organisasi
+
+    def ambil_kategori(self):
+        """Mengembalikan nama organisasi."""
+        return self.organisasi
+
+
+# ---------------------------------------------------------------------------
+# F1 - Tambah kegiatan
+# ---------------------------------------------------------------------------
+
+def ubah_tanggal(teks):
+    """Mengubah teks "DD-MM-YYYY" menjadi objek date.
+
+    Melempar ValueError bila format salah, mengandung huruf,
+    atau tanggal tidak ada di kalender (misalnya 31-02-2026).
+    """
+    bagian = teks.strip().split("-")
+    if len(bagian) != 3:
+        raise ValueError("Tanggal harus terdiri dari 3 bagian")
+    if len(bagian[0]) != 2 or len(bagian[1]) != 2 or len(bagian[2]) != 4:
+        raise ValueError("Format tanggal harus DD-MM-YYYY")
+    for potongan in bagian:
+        if not potongan.isdigit():
+            raise ValueError("Tanggal hanya boleh berisi angka")
+    hari = int(bagian[0])
+    bulan = int(bagian[1])
+    tahun = int(bagian[2])
+    return date(tahun, bulan, hari)  # date() melempar ValueError bila tanggal tidak ada
+
+
+def validasi_input(nama, kategori, tanggal, prioritas):
+    """Memeriksa isian form tambah kegiatan.
+
+    Mengembalikan list pesan kesalahan; list kosong berarti semua isian valid.
+    """
+    kesalahan = []
+    if nama.strip() == "":
+        kesalahan.append(PESAN_NAMA_KOSONG)
+    if kategori.strip() == "":
+        kesalahan.append(PESAN_KATEGORI_KOSONG)
+    try:
+        ubah_tanggal(tanggal)
+    except ValueError:
+        kesalahan.append(PESAN_TANGGAL_SALAH)
+    if type(prioritas) is not int or prioritas < 1 or prioritas > 3:
+        kesalahan.append(PESAN_PRIORITAS_SALAH)
+    return kesalahan
+
+
+def validasi_pencatat(nama_pencatat):
+    """Memeriksa nama pencatat dari sidebar. Mengembalikan list pesan kesalahan."""
+    if nama_pencatat.strip() == "":
+        return [PESAN_PENCATAT_KOSONG]
+    return []
+
+
+def buat_kegiatan(id_kegiatan, nama, jenis, kategori, tenggat, prioritas, sumber, pencatat):
+    """Membuat objek Tugas atau Aktivitas sesuai jenis. Spasi di tepi isian dibuang."""
+    nama = nama.strip()
+    kategori = kategori.strip()
+    pencatat = pencatat.strip()
+    if jenis == "Tugas":
+        return Tugas(id_kegiatan, nama, kategori, tenggat, prioritas, sumber, pencatat)
+    return Aktivitas(id_kegiatan, nama, kategori, tenggat, prioritas, sumber, pencatat)
+
+
+def simpan_kegiatan(daftar, indeks, kegiatan):
+    """Menambahkan kegiatan ke list daftar dan ke dict indeks {id: objek}."""
+    daftar.append(kegiatan)
+    indeks[kegiatan.id] = kegiatan
+
+
+def muat_data_awal(data_awal):
+    """Mengubah list of dict data kelas menjadi objek kegiatan.
+
+    Mengembalikan tuple (daftar, indeks, id_berikutnya).
+    """
+    daftar = []
+    indeks = {}
+    id_berikutnya = 1
+    for data in data_awal:
+        kegiatan = buat_kegiatan(
+            id_berikutnya,
+            data["nama"],
+            data["jenis"],
+            data["kategori"],
+            ubah_tanggal(data["tenggat"]),
+            data["prioritas"],
+            "kelas",
+            data["pencatat"],
+        )
+        simpan_kegiatan(daftar, indeks, kegiatan)
+        id_berikutnya += 1
+    return daftar, indeks, id_berikutnya
+
+
+# ---------------------------------------------------------------------------
+# F2 - Status tenggat
+# ---------------------------------------------------------------------------
+
+def hitung_peringatan(daftar, hari_ini=None):
+    """Menghitung jumlah kegiatan Terlambat dan Mendesak.
+
+    Mengembalikan tuple (jumlah_terlambat, jumlah_mendesak).
+    """
+    terlambat = 0
+    mendesak = 0
+    for kegiatan in daftar:
+        label = kegiatan.label_urgensi(hari_ini)
+        if label == "Terlambat":
+            terlambat += 1
+        elif label == "Mendesak":
+            mendesak += 1
+    return terlambat, mendesak
+
+
+# ---------------------------------------------------------------------------
+# F3 - Urutkan berdasarkan tenggat (merge sort rekursif)
+# ---------------------------------------------------------------------------
+
+def urutkan_tenggat(daftar):
+    """Mengurutkan kegiatan dari tenggat terdekat dengan merge sort rekursif.
+
+    Tenggat sama diurutkan dari prioritas tertinggi (angka terkecil).
+    Mengembalikan list baru; list asli tidak diubah.
+    """
+    if len(daftar) <= 1:
+        return daftar[:]                       # kasus dasar
+    tengah = len(daftar) // 2
+    kiri = urutkan_tenggat(daftar[:tengah])    # panggilan rekursif
+    kanan = urutkan_tenggat(daftar[tengah:])   # panggilan rekursif
+    return gabung(kiri, kanan)
+
+
+def gabung(kiri, kanan):
+    """Menggabungkan dua list kegiatan yang sudah terurut menjadi satu list terurut."""
+    hasil = []
+    i = 0
+    j = 0
+    while i < len(kiri) and j < len(kanan):
+        a = kiri[i]
+        b = kanan[j]
+        if a.tenggat < b.tenggat or (a.tenggat == b.tenggat and a.prioritas <= b.prioritas):
+            hasil.append(a)
+            i += 1
+        else:
+            hasil.append(b)
+            j += 1
+    hasil.extend(kiri[i:])
+    hasil.extend(kanan[j:])
+    return hasil
+
+
+# ---------------------------------------------------------------------------
+# F4 - Cari, filter, tandai selesai, hapus
+# ---------------------------------------------------------------------------
+
+def cocok_status(kegiatan, status, hari_ini=None):
+    """Mengembalikan True bila kegiatan cocok dengan pilihan filter status."""
+    if status == "Semua":
+        return True
+    if status == "Selesai":
+        return kegiatan.selesai
+    if status == "Belum Selesai":
+        return not kegiatan.selesai
+    return kegiatan.label_urgensi(hari_ini) == status
+
+
+def filter_kegiatan(daftar, kata_kunci, jenis, status, kategori="Semua", hari_ini=None):
+    """Menyaring kegiatan berdasarkan kata kunci, jenis, status, dan kategori.
+
+    Kata kunci tidak peka huruf besar/kecil dan dicocokkan ke nama
+    serta mata kuliah/organisasi. Mengembalikan list hasil.
+    """
+    hasil = []
+    kunci = kata_kunci.strip().lower()
+    for kegiatan in daftar:
+        if kunci != "" and kunci not in kegiatan.nama.lower() \
+                and kunci not in kegiatan.ambil_kategori().lower():
+            continue
+        if jenis != "Semua" and kegiatan.jenis != jenis:
+            continue
+        if kategori != "Semua" and kegiatan.ambil_kategori() != kategori:
+            continue
+        if not cocok_status(kegiatan, status, hari_ini):
+            continue
+        hasil.append(kegiatan)
+    return hasil
+
+
+def ambil_kategori_unik(daftar):
+    """Mengembalikan pilihan filter: "Semua" + mata kuliah/organisasi tanpa nama ganda."""
+    unik = set()
+    for kegiatan in daftar:
+        unik.add(kegiatan.ambil_kategori())
+    return ["Semua"] + sorted(unik, key=str.lower)
+
+
+def ambil_id(pilihan):
+    """Mengambil id dari teks pilihan "id - nama". Mengembalikan None bila tidak valid."""
+    bagian = pilihan.split(" - ")[0].strip()
+    if not bagian.isdigit():
+        return None
+    return int(bagian)
+
+
+def hapus_kegiatan(daftar, indeks, id_kegiatan):
+    """Menghapus kegiatan dari list dan dict. Mengembalikan True bila berhasil."""
+    if id_kegiatan not in indeks:
+        return False
+    kegiatan = indeks[id_kegiatan]
+    daftar.remove(kegiatan)
+    del indeks[id_kegiatan]
+    return True
+
+
+# ---------------------------------------------------------------------------
+# F5 - Rekap progres
+# ---------------------------------------------------------------------------
+
+def hitung_rekap(daftar, hari_ini=None):
+    """Menghitung rekap progres.
+
+    Mengembalikan tuple (total, selesai, terlambat, persen, per_kategori);
+    per_kategori berbentuk {nama: {"total": int, "selesai": int}}.
+    """
+    total = 0
+    selesai = 0
+    terlambat = 0
+    per_kategori = {}
+    for kegiatan in daftar:
+        total += 1
+        nama_kategori = kegiatan.ambil_kategori()
+        if nama_kategori not in per_kategori:
+            per_kategori[nama_kategori] = {"total": 0, "selesai": 0}
+        per_kategori[nama_kategori]["total"] += 1
+        if kegiatan.selesai:
+            selesai += 1
+            per_kategori[nama_kategori]["selesai"] += 1
+        elif kegiatan.label_urgensi(hari_ini) == "Terlambat":
+            terlambat += 1
+    if total > 0:
+        persen = round(selesai / total * 100, 1)
+    else:
+        persen = 0.0
+    return total, selesai, terlambat, persen, per_kategori
+
+
+def ubah_rekap_ke_tabel(per_kategori):
+    """Mengubah dict per_kategori menjadi list of dict untuk tabel rekap."""
+    baris = []
+    for nama_kategori, angka in per_kategori.items():
+        persen = round(angka["selesai"] / angka["total"] * 100, 1)
+        baris.append({
+            "Mata Kuliah/Organisasi": nama_kategori,
+            "Total": angka["total"],
+            "Selesai": angka["selesai"],
+            "Progres": f"{persen}%",
+        })
+    return baris
+
+
+def ubah_ke_tabel(daftar, hari_ini=None):
+    """Mengubah list kegiatan menjadi list of dict untuk pandas DataFrame."""
+    tabel = []
+    for kegiatan in daftar:
+        tabel.append(kegiatan.ke_dict(hari_ini))
+    return tabel

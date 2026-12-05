@@ -1,0 +1,131 @@
+"""Uji antarmuka (app.py) dengan st.testing.v1.AppTest, tanpa browser.
+
+Jalankan dari folder proyek:
+    python -m unittest discover -s tests -t .
+"""
+
+import unittest
+from pathlib import Path
+
+from streamlit.testing.v1 import AppTest
+
+from data_awal import DATA_AWAL_KELAS
+
+FILE_APP = str(Path(__file__).resolve().parent.parent / "app.py")
+
+
+def buka_app():
+    """Menjalankan app.py dari awal dan mengembalikan objek AppTest."""
+    at = AppTest.from_file(FILE_APP, default_timeout=30)
+    return at.run()
+
+
+def isi_form(at, nama="Laporan Praktikum", kategori="Sistem Operasi",
+             tanggal="10-12-2026", jenis="Tugas"):
+    """Mengisi form Tambah Kegiatan lalu menekan Simpan."""
+    at.text_input(key="form_nama").set_value(nama)
+    at.selectbox(key="form_jenis").select(jenis)
+    at.text_input(key="form_kategori").set_value(kategori)
+    at.text_input(key="form_tanggal").set_value(tanggal)
+    at.form_submit_button[0].click().run()
+    return at
+
+
+class TestApp(unittest.TestCase):
+
+    def test_halaman_awal_memuat_data_kelas(self):
+        at = buka_app()
+        self.assertFalse(at.exception)
+        self.assertEqual(len(at.dataframe[0].value), len(DATA_AWAL_KELAS))
+        self.assertIn("Dicatat Oleh", at.dataframe[0].value.columns)
+
+    def test_semua_halaman_terbuka_tanpa_error(self):
+        at = buka_app()
+        for menu in ("Tambah Kegiatan", "Rekap Progres", "Daftar Kegiatan"):
+            at.selectbox(key="menu").select(menu).run()
+            self.assertFalse(at.exception, menu)
+
+    def test_tambah_tanpa_nama_pencatat_ditolak(self):
+        at = buka_app()
+        at.selectbox(key="menu").select("Tambah Kegiatan").run()
+        isi_form(at)
+        self.assertFalse(at.exception)
+        self.assertTrue(at.error)
+        self.assertIn("Nama kamu wajib diisi", at.error[0].value)
+        self.assertEqual(len(at.session_state.daftar_kegiatan), len(DATA_AWAL_KELAS))
+
+    def test_tc15_semua_kesalahan_tampil_dan_isian_tetap(self):
+        at = buka_app()
+        at.text_input(key="nama_pencatat").set_value("Budi").run()
+        at.selectbox(key="menu").select("Tambah Kegiatan").run()
+        isi_form(at, nama="", tanggal="31-02-2026")
+        self.assertIn("Nama kegiatan wajib diisi", at.error[0].value)
+        self.assertIn("Format tanggal", at.error[0].value)
+        self.assertEqual(at.text_input(key="form_tanggal").value, "31-02-2026")
+
+    def test_tc01_tc48_tambah_lalu_pindah_menu(self):
+        at = buka_app()
+        at.text_input(key="nama_pencatat").set_value("Budi").run()
+        at.selectbox(key="menu").select("Tambah Kegiatan").run()
+        isi_form(at)
+        self.assertFalse(at.exception)
+        self.assertTrue(at.success)
+        self.assertEqual(at.text_input(key="form_nama").value, "")   # form dikosongkan
+        at.selectbox(key="menu").select("Daftar Kegiatan").run()
+        tabel = at.dataframe[0].value
+        self.assertEqual(len(tabel), len(DATA_AWAL_KELAS) + 1)
+        baris_baru = tabel[tabel["Nama"] == "Laporan Praktikum"].iloc[0]
+        self.assertEqual(baris_baru["Dicatat Oleh"], "Budi")
+        self.assertEqual(baris_baru["Sumber"], "pribadi")
+
+    def test_tc33_pencarian_tanpa_hasil(self):
+        at = buka_app()
+        at.text_input(key="filter_kata_kunci").set_value("zzz").run()
+        self.assertFalse(at.dataframe)
+        self.assertIn("Tidak ada kegiatan yang cocok", at.info[0].value)
+
+    def test_tc39_tc40_tandai_selesai(self):
+        at = buka_app()
+        pilihan = at.selectbox(key="pilih_kegiatan").value
+        at.button(key="tombol_selesai").click().run()
+        self.assertTrue(at.success)
+        tabel = at.dataframe[0].value
+        id_pilih = int(pilihan.split(" - ")[0])
+        self.assertEqual(tabel[tabel["ID"] == id_pilih].iloc[0]["Status"], "Selesai")
+        at.selectbox(key="pilih_kegiatan").select(pilihan).run()
+        at.button(key="tombol_selesai").click().run()
+        self.assertIn("sudah selesai", at.info[0].value)
+
+    def test_tc41_hapus_dengan_konfirmasi(self):
+        at = buka_app()
+        at.button(key="tombol_hapus").click().run()
+        self.assertEqual(len(at.dataframe[0].value), len(DATA_AWAL_KELAS))  # belum terhapus
+        at.button(key="tombol_batal_hapus").click().run()
+        self.assertIsNone(at.session_state.konfirmasi_hapus)
+        at.button(key="tombol_hapus").click().run()
+        at.button(key="tombol_ya_hapus").click().run()
+        self.assertFalse(at.exception)
+        self.assertEqual(len(at.dataframe[0].value), len(DATA_AWAL_KELAS) - 1)
+        self.assertEqual(len(at.session_state.indeks), len(DATA_AWAL_KELAS) - 1)
+
+    def test_tc42_hapus_semua(self):
+        at = buka_app()
+        for _ in range(len(DATA_AWAL_KELAS)):
+            at.button(key="tombol_hapus").click().run()
+            at.button(key="tombol_ya_hapus").click().run()
+        self.assertFalse(at.exception)
+        self.assertFalse(at.dataframe)
+        self.assertIn("Belum ada kegiatan", at.info[0].value)
+        at.selectbox(key="menu").select("Rekap Progres").run()
+        self.assertFalse(at.exception)
+        self.assertEqual(at.metric[3].value, "0.0%")
+
+    def test_rekap_menampilkan_metrik_dan_tabel(self):
+        at = buka_app()
+        at.selectbox(key="menu").select("Rekap Progres").run()
+        self.assertEqual(at.metric[0].value, str(len(DATA_AWAL_KELAS)))
+        self.assertEqual(len(at.table), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
