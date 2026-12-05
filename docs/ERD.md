@@ -136,6 +136,9 @@ Parameter id ditulis `id_kegiatan` agar tidak menimpa fungsi bawaan `id()`; atri
 | `hapus_kegiatan(daftar, indeks, id_kegiatan)` | `list, dict, int` | `bool` | F4 |
 | `hitung_rekap(daftar, hari_ini=None)` | `list` | `tuple (total, selesai, terlambat, persen, per_kategori)` | F5 |
 | `ubah_rekap_ke_tabel(per_kategori)` | `dict` | `list` of `dict` untuk tabel rekap | F5 |
+| `kunci_data_kelas(data)` | `dict` | `str`: nama, kategori, dan tenggat digabung dengan tanda garis tegak | Penyimpanan |
+| `ubah_ke_simpanan(daftar, id_berikutnya, pencatat, data_awal)` | – | `dict` simpanan untuk localStorage | Penyimpanan |
+| `muat_simpanan(simpanan, data_awal)` | `dict, list` | `tuple (daftar, indeks, id_berikutnya, pencatat)` atau `None` bila rusak | Penyimpanan |
 | `hitung_progres_kumulatif(daftar)` | `list` | `list` of `dict` `{"Tanggal", "Total", "Selesai"}` kumulatif per tanggal tenggat, untuk grafik garis | F5 |
 | `ubah_ke_tabel(daftar, hari_ini=None)` | `list` | `list` of `dict` untuk `pd.DataFrame` | F2–F5 |
 
@@ -175,6 +178,8 @@ Streamlit menjalankan ulang seluruh skrip setiap kali pengguna berinteraksi. Dat
 | `nama_pencatat` | `str` | Isian "Nama kamu" di sidebar (key widget) | `st.text_input` |
 | `konfirmasi_hapus` | `int` atau `None` | Id kegiatan yang menunggu konfirmasi hapus | `aksi_minta_hapus()` |
 | `pesan` | `tuple` atau `None` | Pesan sukses/info/error dari callback tombol, tampil sekali | `simpan_pesan()` |
+| `data_browser_dimuat` | `bool` | `True` setelah browser mengirim isi localStorage (sekali per sesi) | `terapkan_data_browser()` |
+| `penyimpanan_browser` | state komponen | Isi localStorage yang dikirim browser (`tersimpan`) | komponen di `penyimpanan.py` |
 
 `daftar_kegiatan` dan `indeks` menunjuk ke **objek yang sama**. Karena itu, `indeks[5].tandai_selesai()` langsung mengubah objek yang juga ada di list. Saat menghapus, objek harus dikeluarkan dari keduanya (`hapus_kegiatan()`).
 
@@ -191,6 +196,25 @@ flowchart LR
     F --> N
     L --> T["ubah_ke_tabel()<br/>list of dict"]
     T --> P["pandas DataFrame<br/>st.dataframe"]
+    SS -->|"ubah_ke_simpanan()<br/>setiap run"| LS[("localStorage browser<br/>antideadline-kegiatan-v1")]
+    LS -->|"muat_simpanan()<br/>sekali saat sesi baru"| SS
+```
+
+Isi localStorage (`ubah_ke_simpanan()`):
+
+```python
+{
+    "versi": 1,
+    "id_berikutnya": 7,
+    "pencatat": "Budi",
+    "kegiatan": [
+        {"id": 2, "nama": "Presentasi kelompok", "jenis": "Tugas",
+         "kategori": "Organisasi dan Arsitektur Komputer", "tenggat": "04-12-2026",
+         "prioritas": 2, "sumber": "kelas", "pencatat": "Pengelola kelas", "selesai": True},
+        # ...
+    ],
+    "kelas_dikenal": ["Presentasi kelompok|Organisasi dan Arsitektur Komputer|04-12-2026", ...],
+}
 ```
 
 ---

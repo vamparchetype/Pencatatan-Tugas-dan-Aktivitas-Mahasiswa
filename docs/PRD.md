@@ -43,7 +43,7 @@ Akibatnya nilai turun, kedisiplinan menurun, dan aktivitas akademik terganggu.
 Aplikasi tidak memakai database (sesuai ketentuan tugas). Agar tetap terasa kolektif untuk satu kelas:
 
 1. **Data awal kelas** ditulis langsung di kode (`data_awal.py`) sebagai list of dictionary. Data ini dimuat setiap kali sesi baru dibuka, sehingga semua mahasiswa melihat daftar tugas kelas yang sama.
-2. **Data pribadi** (kegiatan tambahan, status selesai, penghapusan) disimpan di `st.session_state`. Data ini hanya berlaku di sesi browser pengguna tersebut dan hilang saat halaman dimuat ulang.
+2. **Data pribadi** (kegiatan tambahan, status selesai, penghapusan, nama pencatat) dipakai lewat `st.session_state` dan disimpan otomatis di browser pengguna (localStorage, lewat `penyimpanan.py`). Data ini tetap ada setelah halaman dimuat ulang, tetapi hanya di browser dan perangkat itu. Tugas kelas baru di `data_awal.py` tetap ditambahkan; tugas kelas yang sudah dihapus pengguna tidak kembali.
 
 Pembaruan daftar tugas kelas dilakukan dengan mengubah `data_awal.py` lalu melakukan commit ke GitHub; Streamlit Community Cloud akan men-deploy ulang secara otomatis.
 
@@ -56,7 +56,7 @@ Pembaruan daftar tugas kelas dilakukan dengan mengubah `data_awal.py` lalu melak
 - Seluruh konsep wajib DDP Minggu 1–13 diterapkan secara bermakna, ditambah inheritance dan rekursif sebagai nilai tambah.
 
 ### 4.2 Non-Goals (sengaja tidak dibuat)
-- Database, penyimpanan permanen, atau sinkronisasi data antar pengguna.
+- Database atau sinkronisasi data antar pengguna dan antar perangkat.
 - Login atau akun pengguna.
 - Notifikasi push, email, atau WhatsApp. Fungsi pengingat diwujudkan lewat label urgensi dan pesan peringatan di halaman.
 - Kalender visual atau integrasi Google Calendar.
@@ -182,7 +182,7 @@ Navigasi memakai `st.navigation` dengan tiga `st.Page` (file di `app_pages/`). M
 |---|---|
 | Library | `streamlit` (wajib) dan `pandas` hanya untuk menampilkan tabel. Modul standar `datetime` dipakai hanya untuk mengambil tanggal hari ini dan selisih hari. **Perlu konfirmasi ke dosen.** |
 | Komponen Streamlit | Komponen dasar: `st.text_input`, `st.number_input`, `st.selectbox`, `st.button`, `st.form`, `st.write`, `st.metric`, `st.table`/`st.dataframe`, ditambah `st.success`/`st.error`/`st.warning`/`st.info` untuk pesan. Atas permintaan pengembang ditambah `st.navigation`/`st.Page` (menu sidebar), `st.menu_button` (hamburger), dan `st.echarts_chart` (grafik rekap); semuanya bawaan Streamlit, tanpa library tambahan. **Perlu konfirmasi ke dosen.** |
-| Penyimpanan | `st.session_state`; data awal di `data_awal.py` |
+| Penyimpanan | `st.session_state` selama sesi, disalin ke localStorage browser agar bertahan setelah refresh (komponen bawaan `st.components.v2`, tanpa database); data awal di `data_awal.py` |
 | Modul | Minimal 2 file `.py`; `app.py` hanya memanggil fungsi dan class |
 | Deploy | Streamlit Community Cloud dari repositori GitHub publik |
 
@@ -192,6 +192,7 @@ Navigasi memakai `st.navigation` dengan tiga `st.Page` (file di `app_pages/`). M
 Pencatatan-Tugas-dan-Aktivitas-Mahasiswa/
 ├── app.py            # titik masuk: st.navigation (menu sidebar), tombol hamburger, pengingat
 ├── tampilan.py       # HALAMAN (list of dict menu), inisialisasi_data(), pesan, pengingat
+├── penyimpanan.py    # komponen localStorage: muat data saat sesi baru, simpan setiap perubahan
 ├── app_pages/        # daftar.py (F2–F4), tambah.py (F1), rekap.py (F5)
 ├── logika.py         # class Kegiatan/Tugas/Aktivitas + seluruh fungsi logika
 ├── data_awal.py      # DATA_AWAL_KELAS: list of dict tugas bersama kelas
@@ -217,7 +218,7 @@ Rincian class, struktur data, dan `st.session_state` ada di [ERD.md](ERD.md). Al
 | Perulangan | Wajib | `filter_kegiatan()`, `hitung_rekap()`, `ubah_ke_tabel()`, pemuatan data awal |
 | List dan koleksi | Wajib | List `daftar_kegiatan`; dict `indeks {id: objek}`; dict `LABEL_PRIORITAS`; tuple `JENIS_KEGIATAN` dan nilai balik `hitung_rekap()`; set mata kuliah/organisasi unik |
 | Fungsi dan prosedur | Wajib | Semua logika di fungsi berparameter dengan nilai balik di `logika.py` |
-| Modul | Wajib | `app.py`, `tampilan.py`, `app_pages/`, `logika.py`, `data_awal.py` |
+| Modul | Wajib | `app.py`, `tampilan.py`, `penyimpanan.py`, `app_pages/`, `logika.py`, `data_awal.py` |
 | Class dan objek | Wajib | `Kegiatan` dengan atribut dan method |
 | Inheritance | Nilai tambah | `Tugas` dan `Aktivitas` turunan `Kegiatan`; method `ambil_kategori()` ditimpa di tiap turunan |
 | Rekursif | Nilai tambah | `urutkan_tenggat()` dengan merge sort |
@@ -245,6 +246,7 @@ Fungsi tambahan yang belum ada di proposal: `hapus_kegiatan()`, `ambil_kategori_
 | Mata kuliah | Teks bebas | Tugas memilih dari 7 mata kuliah jadwal (Senin–Kamis); Aktivitas bebas | Nama mata kuliah konsisten untuk filter dan rekap; rapat dan mentoring tetap fleksibel |
 | Pengingat | Jumlah Terlambat dan Mendesak | Jumlah + nama kegiatan (maks. 5) | Aplikasi dipakai untuk pencatatan sekaligus pengingat |
 | Nama pencatat | – | Isian "Nama kamu" di sidebar; atribut `pencatat` dan kolom "Dicatat Oleh" | Mengetahui siapa yang mencatat setiap kegiatan. Tanpa database, catatan pribadi orang lain tetap tidak terlihat; nama pencatat data kelas terlihat semua orang |
+| Penyimpanan | Data pribadi hilang saat refresh | Disimpan di localStorage browser; dimuat lagi saat halaman dibuka | Perubahan pengguna harus tetap ada setelah refresh; tetap tanpa database |
 | Navigasi | `st.sidebar.selectbox("Menu")` | Menu daftar di sidebar (`st.navigation`) + tombol hamburger | Halaman bisa langsung diklik tanpa membuka dropdown; tetap mudah dipakai di HP |
 | Rekap | Metrik + tabel | Ditambah grafik garis progres kumulatif biru–ungu | Perkembangan penyelesaian terlihat sekilas dan langsung berubah saat data berubah |
 
@@ -262,7 +264,7 @@ Fungsi tambahan yang belum ada di proposal: `hapus_kegiatan()`, `ambil_kategori_
 
 | Risiko | Mitigasi |
 |---|---|
-| Data pribadi hilang saat refresh | Dijelaskan di README dan di halaman aplikasi (`st.caption`) |
+| Data pribadi hanya ada di satu browser/perangkat; hilang bila data browser dihapus | Dijelaskan di README dan di sidebar aplikasi (`st.caption`) |
 | `datetime` dianggap melanggar aturan library | Konfirmasi ke dosen; cadangan: hitung jumlah hari manual dari (hari, bulan, tahun) dengan fungsi `hari_ke_angka()` |
 | Masalah deploy di menit terakhir | Deploy setelah versi pertama berjalan (Minggu 12–13) |
 | Commit hanya dari satu anggota | Tiap anggota commit fungsi miliknya sendiri |

@@ -49,6 +49,7 @@ def inisialisasi_data():
         st.session_state.id_berikutnya = id_berikutnya
     st.session_state.setdefault("pesan", None)
     st.session_state.setdefault("konfirmasi_hapus", None)
+    st.session_state.setdefault("data_browser_dimuat", False)
 
 
 def simpan_pesan(jenis, teks, judul=None):

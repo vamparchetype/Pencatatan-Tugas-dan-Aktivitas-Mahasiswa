@@ -4,7 +4,7 @@ Aplikasi web Python + Streamlit untuk mencatat tugas kuliah dan aktivitas organi
 
 **Tautan aplikasi:** https://pencatatan-tugas-dan-aktivitas-mahasiswa.streamlit.app
 
-> Status: versi pertama selesai dan lolos 62 tes otomatis (Minggu 12).
+> Status: versi pertama selesai dan lolos 67 tes otomatis (Minggu 12).
 
 ---
 
@@ -38,7 +38,7 @@ Jadwal mata kuliah TI01-Siang:
 5. Pilih **Daftar Kegiatan** untuk melihat urutan tenggat, mencari, menyaring, menandai selesai, atau menghapus.
 6. Pilih **Rekap Progres** untuk melihat ringkasan dan grafik progres.
 
-> **Catatan penyimpanan:** aplikasi tidak memakai database. Kegiatan yang kamu tambahkan dan status selesai hanya tersimpan selama tab browser terbuka. Saat halaman di-refresh, data kembali ke daftar tugas kelas.
+> **Catatan penyimpanan:** aplikasi tidak memakai database. Kegiatan yang kamu tambahkan, status selesai, penghapusan, dan isian **Nama kamu** tersimpan otomatis di browser (localStorage), jadi tetap ada setelah refresh atau tab ditutup. Data ini hanya ada di browser dan perangkat yang kamu pakai, tidak terbawa ke perangkat lain. Tugas kelas baru yang ditambahkan di `data_awal.py` tetap muncul; tugas kelas yang sudah kamu hapus tidak kembali.
 
 Format tanggal yang diterima: `DD-MM-YYYY`, misalnya `07-12-2026`.
 
@@ -87,6 +87,7 @@ Data kelas hanya berisi Tugas, dan `kategori` harus sama persis dengan nama di `
 Pencatatan-Tugas-dan-Aktivitas-Mahasiswa/
 ├── app.py            # titik masuk: menu sidebar, tombol hamburger, pengingat
 ├── tampilan.py       # daftar halaman (menu), data sesi, pesan, pengingat
+├── penyimpanan.py    # simpan dan muat data di browser (localStorage)
 ├── app_pages/
 │   ├── daftar.py     # halaman Daftar Kegiatan
 │   ├── tambah.py     # halaman Tambah Kegiatan
@@ -116,7 +117,7 @@ Pencatatan-Tugas-dan-Aktivitas-Mahasiswa/
 | Perulangan | Pencarian, filter, rekap, pembuatan tabel |
 | List, dict, tuple, set | `daftar_kegiatan` (list), `indeks` (dict), nilai balik `hitung_rekap()` (tuple), mata kuliah unik (set) |
 | Fungsi | Semua logika di fungsi berparameter dengan nilai balik |
-| Modul | `app.py`, `tampilan.py`, `app_pages/`, `logika.py`, `data_awal.py` |
+| Modul | `app.py`, `tampilan.py`, `penyimpanan.py`, `app_pages/`, `logika.py`, `data_awal.py` |
 | Class dan objek | `Kegiatan` dengan atribut dan method |
 | Inheritance (nilai tambah) | `Tugas` dan `Aktivitas` turunan `Kegiatan` |
 | Rekursif (nilai tambah) | `urutkan_tenggat()` dengan merge sort |
@@ -148,6 +149,6 @@ Sesuai ketentuan tugas, penggunaan AI dicantumkan di sini.
 | Alat | Dipakai untuk | Bagian |
 |---|---|---|
 | Claude (Anthropic) | Menyusun draf dokumen rancangan (PRD, ERD, flowchart, spesifikasi kebutuhan, README) dari proposal kelompok; draf ditinjau dan disesuaikan oleh tim | `docs/`, `requirement.md`, `README.md` |
-| Claude (Anthropic) | Menulis kode aplikasi, tes otomatis, dan tema berdasarkan dokumen rancangan; menambahkan fitur nama pencatat, konfirmasi hapus, pilihan mata kuliah sesuai jadwal, pengingat bernama, menu sidebar + hamburger, dan grafik progres | `app.py`, `tampilan.py`, `app_pages/`, `logika.py`, `data_awal.py`, `tests/`, `.streamlit/config.toml` |
+| Claude (Anthropic) | Menulis kode aplikasi, tes otomatis, dan tema berdasarkan dokumen rancangan; menambahkan fitur nama pencatat, konfirmasi hapus, pilihan mata kuliah sesuai jadwal, pengingat bernama, menu sidebar + hamburger, grafik progres, dan penyimpanan di browser | `app.py`, `tampilan.py`, `penyimpanan.py`, `app_pages/`, `logika.py`, `data_awal.py`, `tests/`, `.streamlit/config.toml` |
 
 Tambahkan baris baru bila AI dipakai untuk memahami konsep atau mencari penyebab error saat menulis kode. Setiap baris kode tetap ditulis dan harus bisa dijelaskan oleh anggota kelompok.

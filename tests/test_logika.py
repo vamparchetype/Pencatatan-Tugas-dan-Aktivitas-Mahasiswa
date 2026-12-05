@@ -21,6 +21,8 @@ from logika import (
     hitung_progres_kumulatif,
     hitung_rekap,
     muat_data_awal,
+    muat_simpanan,
+    ubah_ke_simpanan,
     simpan_kegiatan,
     teks_sisa_hari,
     ubah_ke_tabel,
@@ -352,6 +354,71 @@ class TestF5Rekap(unittest.TestCase):
         self.assertEqual(baris["Dicatat Oleh"], "Uji")
         self.assertEqual(baris["Tenggat"], "10-12-2026")
         self.assertEqual(baris["Sisa Hari"], 9)
+
+
+
+DATA_KELAS_UJI = [
+    {"nama": "Laporan kelompok", "jenis": "Tugas", "kategori": "Sistem Operasi",
+     "tenggat": "10-12-2026", "prioritas": 2, "pencatat": "Pengelola kelas"},
+    {"nama": "Presentasi", "jenis": "Tugas", "kategori": "Desain UI/UX",
+     "tenggat": "12-12-2026", "prioritas": 1, "pencatat": "Pengelola kelas"},
+]
+
+
+class TestPenyimpananBrowser(unittest.TestCase):
+    """TC-49, TC-63 sampai TC-66: data tetap ada setelah refresh (localStorage)."""
+
+    def buat_simpanan(self):
+        daftar, indeks, id_berikutnya = muat_data_awal(DATA_KELAS_UJI)
+        indeks[1].tandai_selesai()
+        rapat = buat_kegiatan(id_berikutnya, "Rapat", "Aktivitas", "Himpunan Mahasiswa",
+                              ubah_tanggal("06-12-2026"), 3, "pribadi", "Budi")
+        simpan_kegiatan(daftar, indeks, rapat)
+        hapus_kegiatan(daftar, indeks, 2)
+        return ubah_ke_simpanan(daftar, id_berikutnya + 1, "Budi", DATA_KELAS_UJI)
+
+    def test_tc49_simpan_lalu_muat_sama_persis(self):
+        hasil = muat_simpanan(self.buat_simpanan(), DATA_KELAS_UJI)
+        daftar, indeks, id_berikutnya, pencatat = hasil
+        self.assertEqual(sorted(indeks), [1, 3])           # ID 2 tetap terhapus
+        self.assertTrue(indeks[1].selesai)
+        self.assertIsInstance(indeks[3], Aktivitas)
+        self.assertEqual(indeks[3].ambil_kategori(), "Himpunan Mahasiswa")
+        self.assertEqual(indeks[3].pencatat, "Budi")
+        self.assertEqual(indeks[3].tenggat, date(2026, 12, 6))
+        self.assertEqual(id_berikutnya, 4)
+        self.assertEqual(pencatat, "Budi")
+
+    def test_tc63_tugas_kelas_baru_ikut_dimuat(self):
+        data_baru = DATA_KELAS_UJI + [
+            {"nama": "Kuis", "jenis": "Tugas", "kategori": "Matematika Komputer",
+             "tenggat": "15-12-2026", "prioritas": 2, "pencatat": "Pengelola kelas"}]
+        daftar, indeks, id_berikutnya, _ = muat_simpanan(self.buat_simpanan(), data_baru)
+        self.assertEqual(sorted(indeks), [1, 3, 4])
+        self.assertEqual(indeks[4].nama, "Kuis")
+        self.assertEqual(indeks[4].sumber, "kelas")
+        self.assertEqual(id_berikutnya, 5)
+
+    def test_tc64_simpanan_rusak_ditolak(self):
+        rusak = self.buat_simpanan()
+        rusak["kegiatan"][0]["tenggat"] = "31-02-2026"
+        self.assertIsNone(muat_simpanan(rusak, DATA_KELAS_UJI))
+        self.assertIsNone(muat_simpanan({"versi": 1}, DATA_KELAS_UJI))
+        self.assertIsNone(muat_simpanan("bukan dict", DATA_KELAS_UJI))
+        self.assertIsNone(muat_simpanan(None, DATA_KELAS_UJI))
+
+    def test_tc65_versi_lain_ditolak(self):
+        simpanan = self.buat_simpanan()
+        simpanan["versi"] = 99
+        self.assertIsNone(muat_simpanan(simpanan, DATA_KELAS_UJI))
+
+    def test_tc66_id_ganda_atau_prioritas_salah_ditolak(self):
+        ganda = self.buat_simpanan()
+        ganda["kegiatan"][1]["id"] = ganda["kegiatan"][0]["id"]
+        self.assertIsNone(muat_simpanan(ganda, DATA_KELAS_UJI))
+        salah = self.buat_simpanan()
+        salah["kegiatan"][0]["prioritas"] = 7
+        self.assertIsNone(muat_simpanan(salah, DATA_KELAS_UJI))
 
 
 if __name__ == "__main__":

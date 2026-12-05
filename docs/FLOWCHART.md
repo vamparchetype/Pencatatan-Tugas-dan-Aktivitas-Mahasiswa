@@ -16,7 +16,8 @@ flowchart TD
     A(["Mulai: skrip app.py dijalankan"]) --> B{"'daftar_kegiatan' ada di<br/>st.session_state?"}
     B -- Tidak --> C["inisialisasi_data():<br/>muat DATA_AWAL_KELAS,<br/>buat objek dengan sumber='kelas',<br/>isi daftar_kegiatan, indeks, id_berikutnya"]
     B -- Ya --> D
-    C --> D["Hitung jumlah kegiatan<br/>Terlambat dan Mendesak"]
+    C --> C2["Komponen penyimpanan membaca localStorage.<br/>Ada simpanan valid? muat_simpanan()<br/>mengganti data kelas (sekali per sesi)"]
+    C2 --> D["Hitung jumlah kegiatan<br/>Terlambat dan Mendesak"]
     D --> E{"Jumlah > 0?"}
     E -- Ya --> F[/"st.warning: jumlah dan nama kegiatan<br/>terlambat dan mendesak (maks. 5)"/]
     E -- Tidak --> G

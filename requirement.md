@@ -30,6 +30,8 @@ Dokumen ini merinci kebutuhan fungsional, kebutuhan non-fungsional, dan kasus uj
 | FR-19 | Sistem menampilkan tabel jumlah total dan selesai per mata kuliah/organisasi | F5 | `hitung_rekap()` |
 | FR-27 | Halaman Rekap menampilkan grafik garis progres kumulatif per tanggal tenggat: garis biru = total kegiatan, garis ungu = selesai; grafik berubah saat data berubah | F5 | `hitung_progres_kumulatif()` |
 | FR-28 | Menu halaman tampil sebagai daftar yang bisa diklik di sidebar (bukan dropdown), dan bisa dibuka juga lewat tombol hamburger di samping judul | Navigasi | `app.py`, `tampilan.py` |
+| FR-29 | Setiap perubahan (tambah, tandai selesai, hapus, nama pencatat) disimpan otomatis di localStorage browser dan dimuat lagi saat halaman dibuka atau di-refresh | Penyimpanan | `ubah_ke_simpanan()`, `muat_simpanan()`, `penyimpanan.py` |
+| FR-30 | Saat memuat simpanan, tugas kelas baru di `data_awal.py` ikut ditambahkan, tugas kelas yang sudah dihapus tidak kembali, dan simpanan yang rusak diabaikan (aplikasi memakai data kelas) | Penyimpanan | `muat_simpanan()`, `kunci_data_kelas()` |
 | FR-20 | Semua tabel ditampilkan lewat pandas DataFrame dari list of dict | F2–F5 | `ubah_ke_tabel()`, `ke_dict()` |
 | FR-21 | Sidebar menyediakan isian "Nama kamu" (nama pencatat) yang bertahan selama sesi | F1 | `app.py` |
 | FR-22 | Sistem menolak menyimpan kegiatan bila nama pencatat kosong atau hanya spasi; pesannya tampil bersama kesalahan lain | F1 | `validasi_pencatat()` |
@@ -50,7 +52,7 @@ Dokumen ini merinci kebutuhan fungsional, kebutuhan non-fungsional, dan kasus uj
 | NFR-06 | Kualitas kode | Fungsi pendek dan fokus pada satu tugas |
 | NFR-07 | Library | Hanya `streamlit` dan `pandas` (pandas hanya untuk tabel); modul standar `datetime` untuk tanggal (perlu konfirmasi dosen) |
 | NFR-08 | Antarmuka | Hanya komponen dasar Streamlit (lihat PRD bagian 7) |
-| NFR-09 | Penyimpanan | Data bertahan selama sesi lewat `st.session_state`; tanpa database |
+| NFR-09 | Penyimpanan | Data dipakai lewat `st.session_state` dan disalin ke localStorage browser sehingga bertahan setelah refresh; tanpa database |
 | NFR-10 | Ketersediaan | Aplikasi ter-deploy di `*.streamlit.app` dan bisa dibuka tanpa error |
 | NFR-11 | Kolaborasi | Setiap anggota memiliki commit atas fungsi/class yang ditulisnya |
 | NFR-12 | Transparansi | README mencantumkan referensi dan penggunaan asisten AI |
@@ -139,7 +141,11 @@ Kolom "Hari ini" dipakai untuk uji F2; method menerima parameter `hari_ini` agar
 |---|---|---|
 | TC-48 | Tambah kegiatan lalu pindah menu | Kegiatan tetap ada (session_state bertahan) |
 | TC-62 | Pilih "Rekap Progres" dari tombol hamburger ☰ | Pindah ke halaman Rekap Progres; menu sidebar menandai halaman itu |
-| TC-49 | Tambah kegiatan lalu refresh browser | Data pribadi hilang; data kelas dimuat ulang (perilaku yang disengaja) |
+| TC-49 | Isi Nama kamu, tandai satu kegiatan selesai, lalu refresh browser | Nama, status selesai, dan kegiatan tambahan tetap ada (dimuat dari localStorage) |
+| TC-63 | Tugas kelas baru ditambahkan di `data_awal.py`, lalu pengguna lama membuka aplikasi | Tugas baru muncul di samping data simpanan |
+| TC-64 | Isi localStorage rusak (misalnya tanggal `31-02-2026`) | Simpanan diabaikan; data kelas tampil tanpa error |
+| TC-65 | Simpanan berversi lain | Diabaikan; data kelas tampil |
+| TC-66 | Simpanan berisi id ganda atau prioritas di luar 1–3 | Diabaikan; data kelas tampil |
 | TC-50 | Buka tautan `*.streamlit.app` dari perangkat lain | Aplikasi terbuka tanpa error dan menampilkan data kelas |
 
 ### 3.7 Nama Pencatat

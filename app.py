@@ -6,6 +6,7 @@ dan pengingat. Isi tiap halaman ada di app_pages/; logika ada di logika.py.
 
 import streamlit as st
 
+from penyimpanan import sinkronkan_browser
 from tampilan import HALAMAN, inisialisasi_data, label_menu, tampilkan_peringatan
 
 st.set_page_config(page_icon=":material/event_available:", layout="wide")
@@ -26,9 +27,11 @@ with st.sidebar:
         help="Nama ini dicatat di setiap kegiatan yang kamu tambahkan.",
     )
     st.caption(
-        "Data yang kamu tambahkan hanya tersimpan selama tab ini terbuka. "
-        "Saat halaman di-refresh, data kembali ke daftar tugas kelas."
+        "Perubahan tersimpan otomatis di browser ini, jadi tetap ada setelah refresh. "
+        "Data tidak terbawa ke perangkat atau browser lain."
     )
+    # Komponen tak terlihat: memuat data dari browser lalu menyimpan setiap perubahan.
+    sinkronkan_browser()
 
 # Baris judul: tombol hamburger untuk pindah halaman, lalu judul aplikasi.
 judul_halaman = []

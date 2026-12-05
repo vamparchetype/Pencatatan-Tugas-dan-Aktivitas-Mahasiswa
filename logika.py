@@ -27,6 +27,7 @@ HARI_KULIAH = {
 }
 DAFTAR_MATA_KULIAH = tuple(HARI_KULIAH)                       # tuple nama mata kuliah
 BATAS_DAFTAR_PENGINGAT = 5                                    # nama yang ditulis di pengingat
+VERSI_SIMPANAN = 1                                            # format data di browser
 
 PESAN_NAMA_KOSONG = "Nama kegiatan wajib diisi"
 PESAN_KATEGORI_KOSONG = "Mata kuliah/organisasi wajib diisi"
@@ -226,6 +227,87 @@ def simpan_kegiatan(daftar, indeks, kegiatan):
     """Menambahkan kegiatan ke list daftar dan ke dict indeks {id: objek}."""
     daftar.append(kegiatan)
     indeks[kegiatan.id] = kegiatan
+
+
+def kunci_data_kelas(data):
+    """Kunci unik satu tugas kelas di data_awal: "nama|kategori|tenggat"."""
+    return f"{data['nama']}|{data['kategori']}|{data['tenggat']}"
+
+
+def ubah_ke_simpanan(daftar, id_berikutnya, pencatat, data_awal):
+    """Mengubah seluruh kegiatan menjadi dict yang disimpan di browser (localStorage).
+
+    "kelas_dikenal" mencatat tugas kelas yang sudah pernah dimuat, supaya tugas
+    kelas baru di data_awal tetap muncul dan tugas kelas yang dihapus tidak kembali.
+    """
+    kegiatan = []
+    for item in daftar:
+        kegiatan.append({
+            "id": item.id,
+            "nama": item.nama,
+            "jenis": item.jenis,
+            "kategori": item.ambil_kategori(),
+            "tenggat": item.tenggat.strftime("%d-%m-%Y"),
+            "prioritas": item.prioritas,
+            "sumber": item.sumber,
+            "pencatat": item.pencatat,
+            "selesai": item.selesai,
+        })
+    kelas_dikenal = []
+    for data in data_awal:
+        kelas_dikenal.append(kunci_data_kelas(data))
+    return {
+        "versi": VERSI_SIMPANAN,
+        "id_berikutnya": id_berikutnya,
+        "pencatat": pencatat,
+        "kegiatan": kegiatan,
+        "kelas_dikenal": kelas_dikenal,
+    }
+
+
+def muat_simpanan(simpanan, data_awal):
+    """Membangun ulang kegiatan dari dict simpanan browser.
+
+    Tugas kelas di data_awal yang belum ada di "kelas_dikenal" ditambahkan.
+    Mengembalikan tuple (daftar, indeks, id_berikutnya, pencatat), atau None bila
+    simpanan rusak atau versinya berbeda (aplikasi lalu memakai data kelas).
+    """
+    if type(simpanan) is not dict or simpanan.get("versi") != VERSI_SIMPANAN:
+        return None
+    daftar = []
+    indeks = {}
+    try:
+        id_berikutnya = int(simpanan["id_berikutnya"])
+        for data in simpanan["kegiatan"]:
+            id_kegiatan = int(data["id"])
+            prioritas = int(data["prioritas"])
+            if (data["jenis"] not in JENIS_KEGIATAN or prioritas not in LABEL_PRIORITAS
+                    or id_kegiatan in indeks):
+                return None
+            kegiatan = buat_kegiatan(id_kegiatan, data["nama"], data["jenis"], data["kategori"],
+                                     ubah_tanggal(data["tenggat"]), prioritas, data["sumber"],
+                                     data["pencatat"])
+            if data["selesai"] is True:
+                kegiatan.tandai_selesai()
+            simpan_kegiatan(daftar, indeks, kegiatan)
+            if id_kegiatan >= id_berikutnya:
+                id_berikutnya = id_kegiatan + 1
+        kelas_dikenal = set(simpanan["kelas_dikenal"])
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return None
+
+    for data in data_awal:
+        if kunci_data_kelas(data) not in kelas_dikenal:      # tugas kelas baru
+            kegiatan = buat_kegiatan(id_berikutnya, data["nama"], data["jenis"], data["kategori"],
+                                     ubah_tanggal(data["tenggat"]), data["prioritas"], "kelas",
+                                     data["pencatat"])
+            simpan_kegiatan(daftar, indeks, kegiatan)
+            id_berikutnya += 1
+
+    pencatat = simpanan.get("pencatat", "")
+    if type(pencatat) is not str:
+        pencatat = ""
+    return daftar, indeks, id_berikutnya, pencatat
 
 
 def muat_data_awal(data_awal):
