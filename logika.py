@@ -1,10 +1,3 @@
-"""Logika aplikasi Pencatatan Tugas & Aktivitas Mahasiswa.
-
-Modul ini berisi class Kegiatan, Tugas, Aktivitas dan seluruh fungsi logika.
-Modul ini sengaja tidak memakai streamlit, sehingga setiap fungsi bisa diuji
-tanpa antarmuka (lihat folder tests/).
-"""
-
 from datetime import date
 
 JENIS_KEGIATAN = ("Tugas", "Aktivitas")                       # tuple, tidak berubah
