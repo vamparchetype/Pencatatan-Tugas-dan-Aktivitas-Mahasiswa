@@ -4,6 +4,7 @@ Berisi daftar halaman (menu), pemuatan data sesi, pesan dari callback,
 dan pengingat di atas halaman. Logika tetap ada di logika.py.
 """
 
+# pyrefly: ignore[missing-import]
 import streamlit as st
 
 from data_awal import DATA_AWAL_KELAS

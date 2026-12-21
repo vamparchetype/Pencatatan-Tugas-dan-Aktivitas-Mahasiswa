@@ -369,7 +369,7 @@ def teks_sisa_hari(sisa):
 
 
 # ---------------------------------------------------------------------------
-# F3 - Urutkan berdasarkan tenggat (merge sort rekursif)
+# F3 - Urutkan berdasarkan tenggat (merge sort rekursif) 
 # ---------------------------------------------------------------------------
 
 def urutkan_tenggat(daftar):

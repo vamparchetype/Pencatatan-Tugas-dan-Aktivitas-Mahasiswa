@@ -7,6 +7,7 @@ Alurnya:
 Data hanya tersimpan di browser perangkat ini; tidak ada database.
 """
 
+# pyrefly: ignore[missing-import]
 import streamlit as st
 
 from data_awal import DATA_AWAL_KELAS

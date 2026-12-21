@@ -1,3 +1,4 @@
+# pyrefly: ignore[missing-import]
 import streamlit as st
 
 from penyimpanan import sinkronkan_browser
