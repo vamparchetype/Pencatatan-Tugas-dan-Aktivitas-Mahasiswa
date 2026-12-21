@@ -158,7 +158,7 @@ class Aktivitas(Kegiatan):
 
 
 # ---------------------------------------------------------------------------
-# F1 - Tambah kegiatan
+# F1 - Tambah kegiatan - Rava Melvino Nevada
 # ---------------------------------------------------------------------------
 
 def ubah_tanggal(teks):
