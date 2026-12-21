@@ -1,6 +1,7 @@
 """Halaman Daftar Kegiatan: urut tenggat, cari, filter, tandai selesai, hapus (F2-F4)."""
 
 import pandas as pd
+# pyrefly: ignore[missing-import]
 import streamlit as st
 
 from logika import (

@@ -368,12 +368,8 @@ def teks_sisa_hari(sisa):
         return f"{sisa} hari lagi"
 
 
-# ---------------------------------------------------------------------------
-<<<<<<< HEAD
-# F3 - Urutkan berdasarkan tenggat (merge sort rekursif) 
-=======
+# --------------------------------------------------------------------------
 # F3 - Urutkan berdasarkan tenggat (merge sort rekursif) Wahyu Surya Pratama
->>>>>>> acaaa0869a07266c0950c3b11816796d4a4f805b
 # ---------------------------------------------------------------------------
 
 def urutkan_tenggat(daftar):

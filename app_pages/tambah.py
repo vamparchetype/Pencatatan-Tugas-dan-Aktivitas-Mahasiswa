@@ -1,5 +1,6 @@
 """Halaman Tambah Kegiatan: form input dengan validasi (F1)."""
 
+# pyrefly: ignore[missing-import]
 import streamlit as st
 
 from logika import (
@@ -66,15 +67,15 @@ jenis = st.selectbox("Jenis", JENIS_KEGIATAN, key="form_jenis",
                      help="Tugas: pilih mata kuliah. Aktivitas (rapat, mentoring): "
                           "isi bebas, tenggat hari apa saja.")
 with st.form("form_tambah"):
-    st.text_input("Nama kegiatan", key="form_nama", placeholder="contoh: Laporan praktikum")
+    st.text_input("Nama kegiatan", key="form_nama", placeholder="Masukkan Nama Kegiata")
     if jenis == "Tugas":
         st.selectbox("Mata kuliah", DAFTAR_MATA_KULIAH, key="form_matkul", index=None,
                      placeholder="Pilih mata kuliah",
                      format_func=lambda matkul: f"{HARI_KULIAH[matkul]} - {matkul}")
     else:
         st.text_input("Organisasi atau acara", key="form_organisasi",
-                      placeholder="contoh: Mentoring, Rapat Himpunan Mahasiswa")
-    st.text_input("Tenggat (DD-MM-YYYY)", key="form_tanggal", placeholder="contoh: 07-12-2026")
+                      placeholder="Masukkan Acara")
+    st.text_input("Tenggat (DD-MM-YYYY)", key="form_tanggal", placeholder="Masukkan Tanggal")
     st.selectbox("Prioritas", (1, 2, 3), key="form_prioritas", index=1,
                  format_func=lambda angka: f"{angka} - {LABEL_PRIORITAS[angka]}")
     st.form_submit_button("Simpan", type="primary", icon=":material/save:",

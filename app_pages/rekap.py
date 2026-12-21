@@ -1,6 +1,7 @@
 """Halaman Rekap Progres: angka ringkasan, grafik progres, dan progres per kategori (F5)."""
 
 import pandas as pd
+# pyrefly: ignore[missing-import]
 import streamlit as st
 
 from logika import hitung_progres_kumulatif, hitung_rekap, ubah_rekap_ke_tabel
