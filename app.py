@@ -1,9 +1,3 @@
-"""Titik masuk aplikasi Streamlit Pencatatan Tugas & Aktivitas Mahasiswa.
-
-File ini hanya berisi tampilan bersama: sidebar, menu, tombol hamburger,
-dan pengingat. Isi tiap halaman ada di app_pages/; logika ada di logika.py.
-"""
-
 import streamlit as st
 
 from penyimpanan import sinkronkan_browser
@@ -23,7 +17,7 @@ with st.sidebar:
     st.text_input(
         "Nama kamu",
         key="nama_pencatat",
-        placeholder="contoh: Budi Santoso",
+        placeholder="Masukkan Nama Kamu",
         help="Nama ini dicatat di setiap kegiatan yang kamu tambahkan.",
     )
     st.caption(

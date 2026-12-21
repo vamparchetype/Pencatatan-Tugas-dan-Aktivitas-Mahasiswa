@@ -151,7 +151,7 @@ class Aktivitas(Kegiatan):
 
 
 # ---------------------------------------------------------------------------
-# F1 - Tambah kegiatan
+# F1 - Tambah kegiatan - Rava Melvino Nevada
 # ---------------------------------------------------------------------------
 
 def ubah_tanggal(teks):
@@ -406,7 +406,7 @@ def gabung(kiri, kanan):
 
 
 # ---------------------------------------------------------------------------
-# F4 - Cari, filter, tandai selesai, hapus
+# F4 - Cari, filter, tandai selesai, hapus - Faatih Syafiq Al Ma'ruf
 # ---------------------------------------------------------------------------
 
 def cocok_status(kegiatan, status, hari_ini=None):
@@ -469,7 +469,7 @@ def hapus_kegiatan(daftar, indeks, id_kegiatan):
 
 
 # ---------------------------------------------------------------------------
-# F5 - Rekap progres
+# F5 - Rekap progres - Syeikhal Islami
 # ---------------------------------------------------------------------------
 
 def hitung_rekap(daftar, hari_ini=None):
