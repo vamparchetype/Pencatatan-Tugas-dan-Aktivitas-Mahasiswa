@@ -67,7 +67,7 @@ jenis = st.selectbox("Jenis", JENIS_KEGIATAN, key="form_jenis",
                      help="Tugas: pilih mata kuliah. Aktivitas (rapat, mentoring): "
                           "isi bebas, tenggat hari apa saja.")
 with st.form("form_tambah"):
-    st.text_input("Nama kegiatan", key="form_nama", placeholder="Masukkan Nama Kegiata")
+    st.text_input("Nama kegiatan", key="form_nama", placeholder="Masukkan Nama Kegiatan")
     if jenis == "Tugas":
         st.selectbox("Mata kuliah", DAFTAR_MATA_KULIAH, key="form_matkul", index=None,
                      placeholder="Pilih mata kuliah",
