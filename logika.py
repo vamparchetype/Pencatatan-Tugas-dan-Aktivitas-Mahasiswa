@@ -476,7 +476,7 @@ def hapus_kegiatan(daftar, indeks, id_kegiatan):
 
 
 # ---------------------------------------------------------------------------
-# F5 - Rekap progres
+# F5 - Rekap progres - Syeikhal Islami
 # ---------------------------------------------------------------------------
 
 def hitung_rekap(daftar, hari_ini=None):
