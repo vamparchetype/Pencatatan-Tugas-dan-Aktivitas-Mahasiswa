@@ -152,3 +152,8 @@ Sesuai ketentuan tugas, penggunaan AI dicantumkan di sini.
 | Claude (Anthropic) | Menulis kode aplikasi, tes otomatis, dan tema berdasarkan dokumen rancangan; menambahkan fitur nama pencatat, konfirmasi hapus, pilihan mata kuliah sesuai jadwal, pengingat bernama, menu sidebar + hamburger, grafik progres, dan penyimpanan di browser | `app.py`, `tampilan.py`, `penyimpanan.py`, `app_pages/`, `logika.py`, `data_awal.py`, `tests/`, `.streamlit/config.toml` |
 
 Tambahkan baris baru bila AI dipakai untuk memahami konsep atau mencari penyebab error saat menulis kode. Setiap baris kode tetap ditulis dan harus bisa dijelaskan oleh anggota kelompok...
+
+
+## Video Demonstrasi Penggunaan Aplikasi 
+
+Link video demo: https://drive.google.com/drive/folders/1hkgR7mF6GWaYwSFmOJJHnTigCJIyu6V7?usp=sharing
