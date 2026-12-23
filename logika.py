@@ -36,9 +36,13 @@ PESAN_PENCATAT_KOSONG = "Nama kamu wajib diisi di sidebar (dicatat sebagai penca
 # Class
 # ---------------------------------------------------------------------------
 
+# Konsep: Class (OOP), sebagai class induk (superclass)
+# Fungsi: Cetakan data dan perilaku yang dimiliki semua kegiatan; diwariskan ke Tugas dan Aktivitas.
 class Kegiatan:
     """Satu kegiatan mahasiswa: tugas kuliah atau aktivitas organisasi."""
 
+    # Konsep: Constructor dan atribut objek (self)
+    # Fungsi: Mengisi data awal objek saat kegiatan dibuat; selesai selalu dimulai dari False.
     def __init__(self, id_kegiatan, nama, jenis, tenggat, prioritas, sumber, pencatat):
         """Membuat kegiatan baru yang belum selesai.
 
@@ -60,6 +64,8 @@ class Kegiatan:
         self.sumber = sumber
         self.pencatat = pencatat
 
+    # Konsep: Method, parameter default, operasi tanggal
+    # Fungsi: Menghitung berapa hari lagi menuju tenggat; hasil negatif berarti sudah lewat.
     def sisa_hari(self, hari_ini=None):
         """Mengembalikan selisih hari dari hari_ini ke tenggat (negatif = lewat).
 
@@ -69,6 +75,8 @@ class Kegiatan:
             hari_ini = date.today()
         return (self.tenggat - hari_ini).days
 
+    # Konsep: Method, percabangan if-elif-else
+    # Fungsi: Menentukan label urgensi dari status selesai dan sisa hari.
     def label_urgensi(self, hari_ini=None):
         """Mengembalikan label Terlambat, Mendesak, Segera, Aman, atau "-" bila selesai."""
         if self.selesai:
@@ -83,6 +91,8 @@ class Kegiatan:
         else:
             return "Aman"
 
+    # Konsep: Method yang mengubah atribut objek, nilai balik boolean
+    # Fungsi: Mengubah status menjadi selesai dan memberi tahu apakah statusnya memang berubah.
     def tandai_selesai(self):
         """Menandai kegiatan selesai. Mengembalikan True bila status berubah."""
         if self.selesai:
@@ -90,14 +100,20 @@ class Kegiatan:
         self.selesai = True
         return True
 
+    # Konsep: Method induk untuk polimorfisme
+    # Fungsi: Memberi nilai bawaan "-"; Tugas dan Aktivitas menimpanya dengan kategori masing-masing.
     def ambil_kategori(self):
         """Mengembalikan mata kuliah/organisasi. Ditimpa (override) oleh class turunan."""
         return "-"
 
+    # Konsep: Method induk untuk polimorfisme
+    # Fungsi: Memberi nilai bawaan "-"; ditimpa oleh Tugas, dipakai apa adanya oleh Aktivitas.
     def hari_kuliah(self):
         """Mengembalikan hari kuliah. Hanya Tugas yang punya hari kuliah."""
         return "-"
 
+    # Konsep: Method, dictionary, polimorfisme
+    # Fungsi: Menyusun satu baris tabel; ambil_kategori() yang jalan mengikuti class objeknya.
     def ke_dict(self, hari_ini=None):
         """Mengubah kegiatan menjadi satu baris tabel (dict) untuk pandas."""
         if self.selesai:
@@ -120,31 +136,45 @@ class Kegiatan:
         }
 
 
+# Konsep: Inheritance (pewarisan), class turunan dari Kegiatan
+# Fungsi: Mewakili tugas kuliah: mewarisi semua isi Kegiatan dan menambah atribut mata_kuliah.
 class Tugas(Kegiatan):
     """Tugas kuliah yang terikat pada satu mata kuliah."""
 
+    # Konsep: Constructor turunan, super()
+    # Fungsi: Memanggil constructor Kegiatan dengan jenis "Tugas", lalu menyimpan mata kuliah.
     def __init__(self, id_kegiatan, nama, mata_kuliah, tenggat, prioritas, sumber, pencatat):
         """Membuat tugas; jenis otomatis "Tugas"."""
         super().__init__(id_kegiatan, nama, "Tugas", tenggat, prioritas, sumber, pencatat)
         self.mata_kuliah = mata_kuliah
 
+    # Konsep: Override method (polimorfisme)
+    # Fungsi: Menimpa method induk agar kategori tugas berisi mata kuliah.
     def ambil_kategori(self):
         """Mengembalikan nama mata kuliah."""
         return self.mata_kuliah
 
+    # Konsep: Override method, pencarian di dictionary
+    # Fungsi: Menimpa method induk agar hari kuliah diambil dari jadwal HARI_KULIAH.
     def hari_kuliah(self):
         """Mengembalikan hari kuliah mata kuliah ini dari HARI_KULIAH."""
         return HARI_KULIAH.get(self.mata_kuliah, "-")
 
 
+# Konsep: Inheritance (pewarisan), class turunan dari Kegiatan
+# Fungsi: Mewakili rapat, mentoring, dan sejenisnya: mewarisi Kegiatan dan menambah atribut organisasi.
 class Aktivitas(Kegiatan):
     """Aktivitas non-akademik yang diadakan satu organisasi."""
 
+    # Konsep: Constructor turunan, super()
+    # Fungsi: Memanggil constructor Kegiatan dengan jenis "Aktivitas", lalu menyimpan organisasi.
     def __init__(self, id_kegiatan, nama, organisasi, tenggat, prioritas, sumber, pencatat):
         """Membuat aktivitas; jenis otomatis "Aktivitas"."""
         super().__init__(id_kegiatan, nama, "Aktivitas", tenggat, prioritas, sumber, pencatat)
         self.organisasi = organisasi
 
+    # Konsep: Override method (polimorfisme)
+    # Fungsi: Menimpa method induk agar kategori aktivitas berisi organisasi.
     def ambil_kategori(self):
         """Mengembalikan nama organisasi."""
         return self.organisasi
@@ -154,6 +184,8 @@ class Aktivitas(Kegiatan):
 # F1 - Tambah kegiatan - Rava Melvino Nevada
 # ---------------------------------------------------------------------------
 
+# Konsep: Operasi string, perulangan for, konversi tipe (casting), raise exception
+# Fungsi: Mengubah teks tanggal dari pengguna menjadi objek date dan menolak tanggal yang salah.
 def ubah_tanggal(teks):
     """Mengubah teks "DD-MM-YYYY" menjadi objek date.
 
@@ -174,6 +206,8 @@ def ubah_tanggal(teks):
     return date(tahun, bulan, hari)  # date() melempar ValueError bila tanggal tidak ada
 
 
+# Konsep: Percabangan, list, penanganan error try-except
+# Fungsi: Memeriksa semua isian form dan mengumpulkan seluruh pesan kesalahan sekaligus.
 def validasi_input(nama, jenis, kategori, tanggal, prioritas):
     """Memeriksa isian form tambah kegiatan.
 
@@ -199,6 +233,8 @@ def validasi_input(nama, jenis, kategori, tanggal, prioritas):
     return kesalahan
 
 
+# Konsep: Percabangan, nilai balik list
+# Fungsi: Memastikan nama pencatat di sidebar tidak kosong.
 def validasi_pencatat(nama_pencatat):
     """Memeriksa nama pencatat dari sidebar. Mengembalikan list pesan kesalahan."""
     if nama_pencatat.strip() == "":
@@ -206,6 +242,8 @@ def validasi_pencatat(nama_pencatat):
     return []
 
 
+# Konsep: Pembuatan objek (instansiasi), percabangan
+# Fungsi: Memilih class Tugas atau Aktivitas sesuai jenis, lalu membuat objeknya.
 def buat_kegiatan(id_kegiatan, nama, jenis, kategori, tenggat, prioritas, sumber, pencatat):
     """Membuat objek Tugas atau Aktivitas sesuai jenis. Spasi di tepi isian dibuang."""
     nama = nama.strip()
@@ -216,17 +254,23 @@ def buat_kegiatan(id_kegiatan, nama, jenis, kategori, tenggat, prioritas, sumber
     return Aktivitas(id_kegiatan, nama, kategori, tenggat, prioritas, sumber, pencatat)
 
 
+# Konsep: List dan dictionary (diubah langsung lewat parameter)
+# Fungsi: Mencatat kegiatan di list untuk ditampilkan dan di dict untuk dicari cepat lewat id.
 def simpan_kegiatan(daftar, indeks, kegiatan):
     """Menambahkan kegiatan ke list daftar dan ke dict indeks {id: objek}."""
     daftar.append(kegiatan)
     indeks[kegiatan.id] = kegiatan
 
 
+# Konsep: Format string (f-string)
+# Fungsi: Membuat teks penanda untuk mengenali satu tugas kelas.
 def kunci_data_kelas(data):
     """Kunci unik satu tugas kelas di data_awal: "nama|kategori|tenggat"."""
     return f"{data['nama']}|{data['kategori']}|{data['tenggat']}"
 
 
+# Konsep: Perulangan for, list of dictionary
+# Fungsi: Mengubah objek kegiatan menjadi data sederhana yang bisa disimpan di browser.
 def ubah_ke_simpanan(daftar, id_berikutnya, pencatat, data_awal):
     """Mengubah seluruh kegiatan menjadi dict yang disimpan di browser (localStorage).
 
@@ -258,6 +302,8 @@ def ubah_ke_simpanan(daftar, id_berikutnya, pencatat, data_awal):
     }
 
 
+# Konsep: Try-except, perulangan, set, nilai balik tuple
+# Fungsi: Mengubah data dari browser kembali menjadi objek dan menolak data yang rusak.
 def muat_simpanan(simpanan, data_awal):
     """Membangun ulang kegiatan dari dict simpanan browser.
 
@@ -303,6 +349,8 @@ def muat_simpanan(simpanan, data_awal):
     return daftar, indeks, id_berikutnya, pencatat
 
 
+# Konsep: Perulangan for, list of dictionary, nilai balik tuple
+# Fungsi: Mengubah daftar tugas kelas di data_awal.py menjadi objek kegiatan ber-id.
 def muat_data_awal(data_awal):
     """Mengubah list of dict data kelas menjadi objek kegiatan.
 
@@ -331,6 +379,8 @@ def muat_data_awal(data_awal):
 # F2 - Status tenggat
 # ---------------------------------------------------------------------------
 
+# Konsep: Perulangan for, percabangan, variabel penghitung (counter)
+# Fungsi: Menghitung jumlah kegiatan yang terlambat dan mendesak untuk judul pengingat.
 def hitung_peringatan(daftar, hari_ini=None):
     """Menghitung jumlah kegiatan Terlambat dan Mendesak.
 
@@ -347,6 +397,8 @@ def hitung_peringatan(daftar, hari_ini=None):
     return terlambat, mendesak
 
 
+# Konsep: Perulangan for, penyaringan list
+# Fungsi: Mengambil kegiatan terlambat dan mendesak yang akan disebut di pengingat.
 def ambil_pengingat(daftar, hari_ini=None):
     """Mengembalikan list kegiatan Terlambat dan Mendesak, urut dari tenggat terdekat."""
     hasil = []
@@ -356,6 +408,8 @@ def ambil_pengingat(daftar, hari_ini=None):
     return hasil
 
 
+# Konsep: Percabangan if-elif-else, f-string
+# Fungsi: Mengubah angka sisa hari menjadi kalimat yang mudah dibaca.
 def teks_sisa_hari(sisa):
     """Mengubah sisa hari menjadi kalimat pendek, misalnya "besok" atau "terlambat 2 hari"."""
     if sisa < 0:
@@ -372,6 +426,8 @@ def teks_sisa_hari(sisa):
 # F3 - Urutkan berdasarkan tenggat (merge sort rekursif) Wahyu Surya Pratama
 # ---------------------------------------------------------------------------
 
+# Konsep: REKURSIF, algoritma merge sort (divide and conquer)
+# Fungsi: Membagi list menjadi dua dan memanggil dirinya sendiri sampai sisa 0-1 data (kasus dasar), lalu menggabungkannya terurut.
 def urutkan_tenggat(daftar):
     """Mengurutkan kegiatan dari tenggat terdekat dengan merge sort rekursif.
 
@@ -386,6 +442,8 @@ def urutkan_tenggat(daftar):
     return gabung(kiri, kanan)
 
 
+# Konsep: Perulangan while dengan dua indeks (iteratif, bukan rekursif)
+# Fungsi: Langkah gabung pada merge sort: mengambil data terkecil dari dua list yang sudah terurut.
 def gabung(kiri, kanan):
     """Menggabungkan dua list kegiatan yang sudah terurut menjadi satu list terurut."""
     hasil = []
@@ -409,6 +467,8 @@ def gabung(kiri, kanan):
 # F4 - Cari, filter, tandai selesai, hapus - Faatih Syafiq Al Ma'ruf
 # ---------------------------------------------------------------------------
 
+# Konsep: Percabangan, nilai balik boolean
+# Fungsi: Memeriksa apakah satu kegiatan sesuai dengan pilihan filter status.
 def cocok_status(kegiatan, status, hari_ini=None):
     """Mengembalikan True bila kegiatan cocok dengan pilihan filter status."""
     if status == "Semua":
@@ -420,6 +480,8 @@ def cocok_status(kegiatan, status, hari_ini=None):
     return kegiatan.label_urgensi(hari_ini) == status
 
 
+# Konsep: Pencarian linear: perulangan for, operator logika, continue
+# Fungsi: Mengambil kegiatan yang lolos semua filter: kata kunci, jenis, kategori, dan status.
 def filter_kegiatan(daftar, kata_kunci, jenis, status, kategori="Semua", hari_ini=None):
     """Menyaring kegiatan berdasarkan kata kunci, jenis, status, dan kategori.
 
@@ -442,6 +504,8 @@ def filter_kegiatan(daftar, kata_kunci, jenis, status, kategori="Semua", hari_in
     return hasil
 
 
+# Konsep: Set (himpunan tanpa data ganda), perulangan for
+# Fungsi: Menyusun pilihan filter kategori tanpa nama yang berulang.
 def ambil_kategori_unik(daftar):
     """Mengembalikan pilihan filter: "Semua" + mata kuliah/organisasi tanpa nama ganda."""
     unik = set()
@@ -450,6 +514,8 @@ def ambil_kategori_unik(daftar):
     return ["Semua"] + sorted(unik, key=str.lower)
 
 
+# Konsep: Operasi string, konversi tipe (casting)
+# Fungsi: Mengambil angka id dari teks pilihan di selectbox.
 def ambil_id(pilihan):
     """Mengambil id dari teks pilihan "id - nama". Mengembalikan None bila tidak valid."""
     bagian = pilihan.split(" - ")[0].strip()
@@ -458,6 +524,8 @@ def ambil_id(pilihan):
     return int(bagian)
 
 
+# Konsep: Penghapusan data pada list dan dictionary
+# Fungsi: Menghapus kegiatan dari kedua struktur data supaya isinya tetap sama.
 def hapus_kegiatan(daftar, indeks, id_kegiatan):
     """Menghapus kegiatan dari list dan dict. Mengembalikan True bila berhasil."""
     if id_kegiatan not in indeks:
@@ -472,6 +540,8 @@ def hapus_kegiatan(daftar, indeks, id_kegiatan):
 # F5 - Rekap progres - Syeikhal Islami
 # ---------------------------------------------------------------------------
 
+# Konsep: Perulangan for, dictionary bersarang (nested), nilai balik tuple
+# Fungsi: Menghitung total, selesai, terlambat, persentase, dan jumlah per kategori.
 def hitung_rekap(daftar, hari_ini=None):
     """Menghitung rekap progres.
 
@@ -500,6 +570,8 @@ def hitung_rekap(daftar, hari_ini=None):
     return total, selesai, terlambat, persen, per_kategori
 
 
+# Konsep: Perulangan dictionary dengan items(), list of dictionary
+# Fungsi: Mengubah rekap per kategori menjadi baris tabel beserta persentasenya.
 def ubah_rekap_ke_tabel(per_kategori):
     """Mengubah dict per_kategori menjadi list of dict untuk tabel rekap."""
     baris = []
@@ -514,6 +586,8 @@ def ubah_rekap_ke_tabel(per_kategori):
     return baris
 
 
+# Konsep: Perulangan for, akumulator (jumlah berjalan)
+# Fungsi: Menyiapkan titik data grafik garis total dan selesai per tanggal tenggat.
 def hitung_progres_kumulatif(daftar):
     """Menghitung progres kumulatif per tanggal tenggat untuk grafik garis.
 
@@ -537,6 +611,8 @@ def hitung_progres_kumulatif(daftar):
     return hasil
 
 
+# Konsep: Perulangan for, pemanggilan method objek
+# Fungsi: Mengubah list objek kegiatan menjadi baris tabel untuk pandas.
 def ubah_ke_tabel(daftar, hari_ini=None):
     """Mengubah list kegiatan menjadi list of dict untuk pandas DataFrame."""
     tabel = []

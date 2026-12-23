@@ -10,6 +10,8 @@ BIRU = "#3B82F6"
 UNGU = "#8B5CF6"
 
 
+# Konsep: Fungsi dengan nilai balik dictionary bersarang (nested)
+# Fungsi: Membuat pengaturan warna gradien untuk area di bawah garis grafik.
 def gradien(warna_atas, warna_bawah):
     """Membuat warna gradien vertikal ECharts untuk area di bawah garis."""
     return {
@@ -19,6 +21,8 @@ def gradien(warna_atas, warna_bawah):
     }
 
 
+# Konsep: Fungsi berparameter agar kode tidak ditulis dua kali
+# Fungsi: Membuat pengaturan satu garis grafik; dipakai untuk garis total dan garis selesai.
 def garis(nama, kolom, warna, rgb):
     """Membuat satu seri garis halus dengan titik dan area bergradien.
 
@@ -38,6 +42,8 @@ def garis(nama, kolom, warna, rgb):
     }
 
 
+# Konsep: Pandas DataFrame, dictionary, pemanggilan fungsi
+# Fungsi: Menampilkan grafik garis progres dari data kumulatif.
 def tampilkan_grafik(daftar):
     """Menampilkan grafik garis progres kumulatif: biru = total, ungu = selesai."""
     data = pd.DataFrame(hitung_progres_kumulatif(daftar))

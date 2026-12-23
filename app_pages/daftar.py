@@ -25,11 +25,15 @@ WARNA_URGENSI = {
 }
 
 
+# Konsep: Pencarian di dictionary dengan nilai bawaan
+# Fungsi: Memberi warna sel tabel sesuai label urgensi.
 def warna_urgensi(nilai):
     """Mengembalikan gaya CSS untuk satu sel kolom Urgensi (dipakai pandas Styler)."""
     return WARNA_URGENSI.get(nilai, "")
 
 
+# Konsep: Callback tombol, percabangan
+# Fungsi: Menandai kegiatan terpilih sebagai selesai dan menyiapkan pesan hasilnya.
 def aksi_tandai_selesai():
     """Menandai kegiatan yang dipilih sebagai selesai."""
     st.session_state.konfirmasi_hapus = None
@@ -43,6 +47,8 @@ def aksi_tandai_selesai():
         simpan_pesan("info", f"“{kegiatan.nama}” sudah selesai sebelumnya.")
 
 
+# Konsep: Callback tombol, percabangan
+# Fungsi: Menyimpan id yang akan dihapus agar konfirmasi muncul dulu.
 def aksi_minta_hapus():
     """Meminta konfirmasi sebelum menghapus kegiatan yang dipilih."""
     id_pilih = ambil_id(st.session_state.pilih_kegiatan)
@@ -52,6 +58,8 @@ def aksi_minta_hapus():
     st.session_state.konfirmasi_hapus = id_pilih
 
 
+# Konsep: Callback tombol, percabangan
+# Fungsi: Menghapus kegiatan setelah pengguna menyetujui konfirmasi.
 def aksi_hapus():
     """Menghapus kegiatan setelah pengguna menekan "Ya, hapus"."""
     id_hapus = st.session_state.konfirmasi_hapus
@@ -64,11 +72,15 @@ def aksi_hapus():
     simpan_pesan("sukses", f"“{kegiatan.nama}” dihapus.")
 
 
+# Konsep: Callback tombol
+# Fungsi: Mengosongkan permintaan hapus sehingga konfirmasi hilang.
 def batal_hapus():
     """Membatalkan permintaan hapus yang sedang menunggu konfirmasi."""
     st.session_state.konfirmasi_hapus = None
 
 
+# Konsep: Pandas DataFrame, fungsi sebagai argumen
+# Fungsi: Menampilkan daftar kegiatan sebagai tabel dengan warna urgensi.
 def tampilkan_tabel(hasil):
     """Menampilkan tabel kegiatan dengan kolom Urgensi berwarna."""
     tabel = pd.DataFrame(ubah_ke_tabel(hasil))
@@ -84,6 +96,8 @@ def tampilkan_tabel(hasil):
     )
 
 
+# Konsep: Perulangan for, list, komponen Streamlit
+# Fungsi: Menampilkan pilihan kegiatan serta tombol tandai selesai dan hapus.
 def tampilkan_aksi(hasil):
     """Menampilkan pilihan kegiatan dan tombol Tandai selesai / Hapus."""
     st.subheader("Tandai selesai atau hapus")
@@ -98,6 +112,8 @@ def tampilkan_aksi(hasil):
                     on_click=aksi_minta_hapus, width="stretch")
 
 
+# Konsep: Percabangan dengan return awal
+# Fungsi: Menampilkan tombol "Ya, hapus" dan "Batal" hanya bila ada permintaan hapus.
 def tampilkan_konfirmasi_hapus():
     """Menampilkan konfirmasi hapus bila ada kegiatan yang menunggu dihapus."""
     id_hapus = st.session_state.konfirmasi_hapus

@@ -47,6 +47,8 @@ export default function (component) {
 _KOMPONEN_PENYIMPANAN = st.components.v2.component("penyimpanan_browser", js=_JS)
 
 
+# Konsep: Callback, percabangan, membongkar tuple (unpacking)
+# Fungsi: Mengganti data sesi dengan data yang tersimpan di browser, bila ada dan tidak rusak.
 def terapkan_data_browser():
     """Callback: memuat kegiatan yang dikirim browser, sekali di awal sesi."""
     st.session_state.data_browser_dimuat = True
@@ -65,6 +67,8 @@ def terapkan_data_browser():
         st.session_state.nama_pencatat = pencatat
 
 
+# Konsep: Percabangan, dictionary, komponen Streamlit
+# Fungsi: Meminta data dari browser di awal sesi, lalu mengirim data terbaru untuk disimpan.
 def sinkronkan_browser():
     """Memasang komponen penyimpanan: minta data saat sesi baru, lalu simpan setiap perubahan."""
     if st.session_state.data_browser_dimuat:

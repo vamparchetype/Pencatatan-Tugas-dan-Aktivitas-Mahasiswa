@@ -17,6 +17,8 @@ from logika import (
 from tampilan import simpan_pesan, tampilkan_pesan
 
 
+# Konsep: Callback form, percabangan, perulangan for
+# Fungsi: Memvalidasi isian, menampilkan kesalahan, atau menyimpan kegiatan baru lalu mengosongkan form.
 def proses_simpan():
     """Memvalidasi form tambah lalu menyimpan kegiatan baru bila valid."""
     nama = st.session_state.form_nama

@@ -28,6 +28,8 @@ HALAMAN = [
 ]
 
 
+# Konsep: Pencarian linear pada list of dictionary
+# Fungsi: Mencari data halaman menu berdasarkan judulnya.
 def cari_halaman(judul):
     """Mengembalikan dict halaman dengan judul tertentu, atau None bila tidak ada."""
     for halaman in HALAMAN:
@@ -36,11 +38,15 @@ def cari_halaman(judul):
     return None
 
 
+# Konsep: Pemanggilan fungsi lain, f-string
+# Fungsi: Menyusun teks menu hamburger dari ikon dan judul.
 def label_menu(judul):
     """Label menu hamburger: ikon halaman diikuti judulnya."""
     return f"{cari_halaman(judul)['ikon']} {judul}"
 
 
+# Konsep: Percabangan, st.session_state (data selama sesi)
+# Fungsi: Menyiapkan data awal sekali saja supaya tidak kembali ke awal setiap halaman dijalankan ulang.
 def inisialisasi_data():
     """Memuat daftar tugas kelas ke st.session_state tepat satu kali per sesi."""
     if "daftar_kegiatan" not in st.session_state:
@@ -53,11 +59,15 @@ def inisialisasi_data():
     st.session_state.setdefault("data_browser_dimuat", False)
 
 
+# Konsep: Parameter default, tuple
+# Fungsi: Menitipkan pesan dari callback untuk ditampilkan pada run berikutnya.
 def simpan_pesan(jenis, teks, judul=None):
     """Menyimpan pesan dari callback agar tampil pada run berikutnya."""
     st.session_state.pesan = (jenis, teks, judul)
 
 
+# Konsep: Percabangan, membongkar tuple (unpacking)
+# Fungsi: Menampilkan pesan sukses, info, atau error satu kali lalu mengosongkannya.
 def tampilkan_pesan():
     """Menampilkan lalu menghapus pesan yang disimpan oleh callback."""
     pesan = st.session_state.pesan
@@ -73,6 +83,8 @@ def tampilkan_pesan():
     st.session_state.pesan = None
 
 
+# Konsep: Perulangan for, irisan list (slicing), penggabungan string
+# Fungsi: Menampilkan pengingat berisi nama kegiatan yang terlambat dan mendesak.
 def tampilkan_peringatan():
     """Menampilkan pengingat kegiatan Terlambat dan Mendesak beserta namanya."""
     daftar = st.session_state.daftar_kegiatan
