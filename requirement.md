@@ -10,7 +10,7 @@ Dokumen ini merinci kebutuhan fungsional, kebutuhan non-fungsional, dan kasus uj
 | ID | Kebutuhan | Fitur | Fungsi/Method |
 |---|---|---|---|
 | FR-01 | Saat sesi baru dibuka, sistem memuat daftar tugas kelas dari `data_awal.py` ke `st.session_state` tepat satu kali | Inisialisasi | `inisialisasi_data()`, `buat_kegiatan()` |
-| FR-02 | Pengguna dapat menambah kegiatan dengan isian nama, jenis (Tugas/Aktivitas), mata kuliah (Tugas, dipilih dari daftar) atau organisasi/acara (Aktivitas, teks bebas), tanggal tenggat `DD-MM-YYYY`, dan prioritas 1–3 | F1 | `tampilkan_form_tambah()` |
+| FR-02 | Pengguna dapat menambah kegiatan dengan isian nama, jenis (Tugas/Aktivitas), mata kuliah (Tugas, dipilih dari daftar) atau organisasi/acara (Aktivitas, teks bebas), tanggal tenggat yang dipilih dari kalender, dan prioritas 1–3 | F1 | `tampilkan_form_tambah()` |
 | FR-03 | Sistem menolak nama atau mata kuliah/organisasi yang kosong atau hanya berisi spasi | F1 | `validasi_input()` |
 | FR-04 | Sistem menolak tanggal yang formatnya bukan `DD-MM-YYYY`, mengandung huruf, atau tidak ada di kalender | F1 | `validasi_input()`, `ubah_tanggal()` |
 | FR-05 | Sistem menolak prioritas di luar 1, 2, atau 3 | F1 | `validasi_input()` |

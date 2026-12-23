@@ -12,7 +12,7 @@ Aplikasi web Python + Streamlit untuk mencatat tugas kuliah dan aktivitas organi
 
 | No | Fitur | Keterangan |
 |---|---|---|
-| 1 | Tambah Tugas & Aktivitas | Tugas: pilih salah satu dari 7 mata kuliah (lihat jadwal di bawah). Aktivitas seperti rapat atau mentoring: isi bebas, tenggat hari apa saja. Lalu isi nama, tenggat `DD-MM-YYYY`, dan prioritas 1–3. Nama pencatat diambil dari isian **Nama kamu** di sidebar. Input salah ditolak dengan pesan yang jelas. |
+| 1 | Tambah Tugas & Aktivitas | Tugas: pilih salah satu dari 7 mata kuliah (lihat jadwal di bawah). Aktivitas seperti rapat atau mentoring: isi bebas, tenggat hari apa saja. Lalu isi nama, pilih tenggat dari kalender, dan prioritas 1–3. Nama pencatat diambil dari isian **Nama kamu** di sidebar. Input salah ditolak dengan pesan yang jelas. |
 | 2 | Status Tenggat Otomatis | Sisa hari dan label urgensi: Terlambat, Mendesak (≤ 2 hari), Segera (≤ 7 hari), Aman. Pengingat di atas halaman menyebut nama kegiatan yang terlambat dan mendesak. |
 | 3 | Urutkan Berdasarkan Tenggat | Merge sort rekursif; tenggat terdekat di atas, prioritas sebagai pembanding kedua. |
 | 4 | Cari, Filter, Tandai Selesai, Hapus | Cari dengan kata kunci; saring per jenis, status, dan mata kuliah/organisasi. Hapus selalu meminta konfirmasi. |
@@ -40,7 +40,7 @@ Jadwal mata kuliah TI01-Siang:
 
 > **Catatan penyimpanan:** aplikasi tidak memakai database. Kegiatan yang kamu tambahkan, status selesai, penghapusan, dan isian **Nama kamu** tersimpan otomatis di browser (localStorage), jadi tetap ada setelah refresh atau tab ditutup. Data ini hanya ada di browser dan perangkat yang kamu pakai, tidak terbawa ke perangkat lain. Tugas kelas baru yang ditambahkan di `data_awal.py` tetap muncul; tugas kelas yang sudah kamu hapus tidak kembali.
 
-Format tanggal yang diterima: `DD-MM-YYYY`, misalnya `07-12-2026`.
+Tenggat dipilih dari kalender dan ditampilkan sebagai `DD-MM-YYYY`, misalnya `07-12-2026`.
 
 ## Menjalankan di Komputer Sendiri
 

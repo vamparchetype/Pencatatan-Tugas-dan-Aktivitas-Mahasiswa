@@ -77,7 +77,7 @@ Label prioritas: **1 = Tinggi, 2 = Sedang, 3 = Rendah**.
 
 | | |
 |---|---|
-| Input | Jenis Tugas/Aktivitas (`st.selectbox`, di atas form agar isian berikutnya langsung menyesuaikan), nama kegiatan (`st.text_input`), mata kuliah (Tugas: `st.selectbox` berisi 7 mata kuliah berlabel hari) atau organisasi/acara (Aktivitas: `st.text_input` bebas, misalnya rapat atau mentoring), tanggal tenggat teks `DD-MM-YYYY` (`st.text_input`), prioritas 1–3 (`st.selectbox`), tombol simpan (`st.form`). Nama pencatat diisi sekali di sidebar ("Nama kamu") dan otomatis dicatat di setiap kegiatan baru. |
+| Input | Jenis Tugas/Aktivitas (`st.selectbox`, di atas form agar isian berikutnya langsung menyesuaikan), nama kegiatan (`st.text_input`), mata kuliah (Tugas: `st.selectbox` berisi 7 mata kuliah berlabel hari) atau organisasi/acara (Aktivitas: `st.text_input` bebas, misalnya rapat atau mentoring), tanggal tenggat dipilih dari kalender, tampil sebagai `DD-MM-YYYY` (`st.date_input`), prioritas 1–3 (`st.selectbox`), tombol simpan (`st.form`). Nama pencatat diisi sekali di sidebar ("Nama kamu") dan otomatis dicatat di setiap kegiatan baru. |
 | Proses | `validasi_input()` memeriksa semua isian. `ubah_tanggal()` memecah teks tanggal dengan `split("-")` lalu mengubah tiap bagian ke `int`. Jika valid, dibuat objek `Tugas` atau `Aktivitas` dengan `sumber="pribadi"`, lalu ditambahkan ke `daftar_kegiatan` dan `indeks` di `st.session_state`. |
 | Output | `st.success` bila tersimpan; `st.error` berisi daftar kesalahan bila tidak valid |
 | Konsep DDP | Variabel, tipe data, konversi `str` ke `int`; percabangan validasi; class dan inheritance |
@@ -181,7 +181,7 @@ Navigasi memakai `st.navigation` dengan tiga `st.Page` (file di `app_pages/`). M
 | Batasan | Penerapan |
 |---|---|
 | Library | `streamlit` (wajib) dan `pandas` hanya untuk menampilkan tabel. Modul standar `datetime` dipakai hanya untuk mengambil tanggal hari ini dan selisih hari. **Perlu konfirmasi ke dosen.** |
-| Komponen Streamlit | Komponen dasar: `st.text_input`, `st.number_input`, `st.selectbox`, `st.button`, `st.form`, `st.write`, `st.metric`, `st.table`/`st.dataframe`, ditambah `st.success`/`st.error`/`st.warning`/`st.info` untuk pesan. Atas permintaan pengembang ditambah `st.navigation`/`st.Page` (menu sidebar), `st.menu_button` (hamburger), dan `st.echarts_chart` (grafik rekap); semuanya bawaan Streamlit, tanpa library tambahan. **Perlu konfirmasi ke dosen.** |
+| Komponen Streamlit | Komponen dasar: `st.text_input`, `st.number_input`, `st.selectbox`, `st.button`, `st.form`, `st.write`, `st.metric`, `st.table`/`st.dataframe`, ditambah `st.success`/`st.error`/`st.warning`/`st.info` untuk pesan. Atas permintaan pengembang ditambah `st.date_input` (pilih tenggat), `st.navigation`/`st.Page` (menu sidebar), `st.menu_button` (hamburger), dan `st.echarts_chart` (grafik rekap); semuanya bawaan Streamlit, tanpa library tambahan. **Perlu konfirmasi ke dosen.** |
 | Penyimpanan | `st.session_state` selama sesi, disalin ke localStorage browser agar bertahan setelah refresh (komponen bawaan `st.components.v2`, tanpa database); data awal di `data_awal.py` |
 | Modul | Minimal 2 file `.py`; `app.py` hanya memanggil fungsi dan class |
 | Deploy | Streamlit Community Cloud dari repositori GitHub publik |

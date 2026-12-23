@@ -38,7 +38,7 @@ flowchart TD
 ```mermaid
 flowchart TD
     A(["Mulai"]) --> B0[/"Pilih jenis (di atas form)"/]
-    B0 --> B[/"Input: nama; mata kuliah dari daftar (Tugas)<br/>atau organisasi/acara bebas (Aktivitas);<br/>tanggal DD-MM-YYYY; prioritas"/]
+    B0 --> B[/"Input: nama; mata kuliah dari daftar (Tugas)<br/>atau organisasi/acara bebas (Aktivitas);<br/>tanggal dari kalender; prioritas"/]
     B --> C{"Tombol Simpan ditekan?"}
     C -- Tidak --> Z(["Selesai"])
     C -- Ya --> D["kesalahan = validasi_pencatat(nama_pencatat)<br/>+ validasi_input(nama, jenis, kategori, tanggal, prioritas)"]

@@ -25,10 +25,11 @@ def buka_app():
 
 
 def isi_form(at, nama="Laporan Praktikum", kategori="Sistem Operasi",
-             tanggal="10-12-2026", jenis="Tugas"):
+             tanggal=date(2026, 12, 10), jenis="Tugas"):
     """Mengisi form Tambah Kegiatan lalu menekan Simpan.
 
     Untuk Tugas, kategori=None berarti mata kuliah tidak dipilih.
+    tanggal=None berarti tenggat tidak dipilih.
     """
     at.selectbox(key="form_jenis").select(jenis).run()
     at.text_input(key="form_nama").set_value(nama)
@@ -37,7 +38,7 @@ def isi_form(at, nama="Laporan Praktikum", kategori="Sistem Operasi",
             at.selectbox(key="form_matkul").select(kategori)
     else:
         at.text_input(key="form_organisasi").set_value(kategori)
-    at.text_input(key="form_tanggal").set_value(tanggal)
+    at.date_input(key="form_tanggal").set_value(tanggal)
     at.form_submit_button[0].click().run()
     return at
 
@@ -74,10 +75,10 @@ class TestApp(unittest.TestCase):
         at = buka_app()
         at.text_input(key="nama_pencatat").set_value("Budi").run()
         at.switch_page(HALAMAN_TAMBAH).run()
-        isi_form(at, nama="", tanggal="31-02-2026")
+        isi_form(at, nama="", tanggal=None)
         self.assertIn("Nama kegiatan wajib diisi", at.error[0].value)
         self.assertIn("Format tanggal", at.error[0].value)
-        self.assertEqual(at.text_input(key="form_tanggal").value, "31-02-2026")
+        self.assertEqual(at.selectbox(key="form_matkul").value, "Sistem Operasi")
 
     def test_tc01_tc48_tambah_lalu_pindah_menu(self):
         at = buka_app()
@@ -87,6 +88,8 @@ class TestApp(unittest.TestCase):
         self.assertFalse(at.exception)
         self.assertTrue(at.success)
         self.assertEqual(at.text_input(key="form_nama").value, "")   # form dikosongkan
+        self.assertIsNone(at.date_input(key="form_tanggal").value)
+        self.assertEqual(at.session_state.daftar_kegiatan[-1].tenggat, date(2026, 12, 10))
         at.switch_page(HALAMAN_DAFTAR).run()
         tabel = at.dataframe[0].value
         self.assertEqual(len(tabel), len(DATA_AWAL_KELAS) + 1)
@@ -106,8 +109,7 @@ class TestApp(unittest.TestCase):
         at = buka_app()
         at.text_input(key="nama_pencatat").set_value("Budi").run()
         at.switch_page(HALAMAN_TAMBAH).run()
-        hari_ini = date.today().strftime("%d-%m-%Y")
-        isi_form(at, nama="Mentoring angkatan", kategori="Mentoring", tanggal=hari_ini,
+        isi_form(at, nama="Mentoring angkatan", kategori="Mentoring", tanggal=date.today(),
                  jenis="Aktivitas")
         self.assertFalse(at.exception)
         self.assertTrue(at.success)

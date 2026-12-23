@@ -209,7 +209,7 @@ Hampir datar. Kartu: border 1px `#E4E4E7` + bayangan `0 1px 2px rgba(24,24,27,0.
 |---|---|---|
 | Sidebar | `st.sidebar` | Brand, Menu, catatan data sesi (`st.caption`) |
 | Menu Select | `st.sidebar.selectbox("Menu", ...)` | Interaktif di prototype: buka → pilih halaman |
-| Input | `st.text_input` | Varian Placeholder/Terisi, opsi ikon cari |
+| Input | `st.text_input`, `st.date_input` (tenggat) | Varian Placeholder/Terisi, opsi ikon cari |
 | Select | `st.selectbox` | Jenis, Prioritas, filter, pilih kegiatan |
 | Status Select | `st.selectbox` (filter) | Interaktif: Semua dan Terlambat terhubung |
 | Button | `st.button` / `st.form_submit_button` | Primary, Secondary, Danger |

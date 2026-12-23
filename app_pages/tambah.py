@@ -29,7 +29,9 @@ def proses_simpan():
             kategori = ""
     else:
         kategori = st.session_state.form_organisasi
-    tanggal = st.session_state.form_tanggal
+    tanggal = ""                                  # belum memilih tanggal
+    if st.session_state.form_tanggal is not None:
+        tanggal = st.session_state.form_tanggal.strftime("%d-%m-%Y")
     prioritas = st.session_state.form_prioritas
     pencatat = st.session_state.nama_pencatat
 
@@ -55,7 +57,7 @@ def proses_simpan():
         st.session_state.form_matkul = None
     else:
         st.session_state.form_organisasi = ""
-    st.session_state.form_tanggal = ""
+    st.session_state.form_tanggal = None
 
 
 st.header("Tambah kegiatan")
@@ -77,7 +79,7 @@ with st.form("form_tambah"):
     else:
         st.text_input("Organisasi atau acara", key="form_organisasi",
                       placeholder="Masukkan Acara")
-    st.text_input("Tenggat (DD-MM-YYYY)", key="form_tanggal", placeholder="Masukkan Tanggal")
+    st.date_input("Tenggat", key="form_tanggal", value=None, format="DD-MM-YYYY")
     st.selectbox("Prioritas", (1, 2, 3), key="form_prioritas", index=1,
                  format_func=lambda angka: f"{angka} - {LABEL_PRIORITAS[angka]}")
     st.form_submit_button("Simpan", type="primary", icon=":material/save:",
